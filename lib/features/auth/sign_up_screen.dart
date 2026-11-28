@@ -12,21 +12,19 @@ class SignUpScreen extends StatefulWidget {
 class _SignUpScreenState extends State<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
-  final _course = TextEditingController();
-  final _campus = TextEditingController();
+  String? _course;
+  String? _campus = campuses.length == 1 ? campuses.first : null;
   String _year = years.first;
 
   @override
   void dispose() {
     _name.dispose();
-    _course.dispose();
-    _campus.dispose();
     super.dispose();
   }
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    appState.signUp(_name.text.trim(), _course.text.trim().toUpperCase(), _year, _campus.text.trim());
+    appState.signUp(_name.text.trim(), _course!, _year, _campus!);
     Navigator.pop(context); // close this screen; app.dart shows the main app
   }
 
@@ -59,8 +57,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.email],
-                        decoration: const InputDecoration(labelText: 'School email'),
-                        validator: emailField,
+                        decoration: const InputDecoration(labelText: 'School email', helperText: 'Must end in .edu or .edu.ph'),
+                        validator: schoolEmailField,
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
@@ -71,10 +69,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         validator: passwordField,
                       ),
                       const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _course,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(labelText: 'Course (e.g. BSIT)'),
+                      DropdownButtonFormField<String>(
+                        initialValue: _course,
+                        decoration: const InputDecoration(labelText: 'Course'),
+                        hint: const Text('Select your course'),
+                        items: [for (final c in courses) DropdownMenuItem(value: c, child: Text(c))],
+                        onChanged: (v) => setState(() => _course = v),
                         validator: requiredField,
                       ),
                       const SizedBox(height: 14),
@@ -86,10 +86,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         onChanged: (v) => setState(() => _year = v ?? _year),
                       ),
                       const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _campus,
-                        textInputAction: TextInputAction.done,
+                      DropdownButtonFormField<String>(
+                        initialValue: _campus,
                         decoration: const InputDecoration(labelText: 'Campus'),
+                        hint: const Text('Select your campus'),
+                        items: [for (final c in campuses) DropdownMenuItem(value: c, child: Text(c))],
+                        onChanged: (v) => setState(() => _campus = v),
                         validator: requiredField,
                       ),
                       const SizedBox(height: 24),
