@@ -50,7 +50,7 @@ class ItemCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleMedium),
+                        Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleMedium?.copyWith(color: AppColors.ink)),
                         Text(
                           '${item.condition} \u00B7 ${item.course} ${item.year}',
                           maxLines: 1,

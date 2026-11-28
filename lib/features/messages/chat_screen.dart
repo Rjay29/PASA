@@ -142,7 +142,7 @@ class _ItemStrip extends StatelessWidget {
           children: [
             CircleAvatar(backgroundColor: categoryTint(item.category), child: Icon(categoryIcon(item.category), color: AppColors.teal)),
             const SizedBox(width: 12),
-            Expanded(child: Text(item.title, style: Theme.of(context).textTheme.titleMedium)),
+            Expanded(child: Text(item.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.ink))),
             TypeTag(item),
           ],
         ),

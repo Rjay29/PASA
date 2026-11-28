@@ -23,6 +23,7 @@ class ItemDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final container = Theme.of(context).colorScheme.primaryContainer;
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) => Scaffold(
@@ -56,9 +57,9 @@ class ItemDetailsScreen extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   TypeTag(item),
-                  Chip(label: Text(item.condition), backgroundColor: Colors.white),
-                  Chip(label: Text(item.category), backgroundColor: Colors.white),
-                  Chip(label: Text('${item.course} ${item.year}'), backgroundColor: Colors.white),
+                  Chip(label: Text(item.condition), backgroundColor: container),
+                  Chip(label: Text(item.category), backgroundColor: container),
+                  Chip(label: Text('${item.course} ${item.year}'), backgroundColor: container),
                 ],
               ),
               const SizedBox(height: 16),
@@ -80,7 +81,7 @@ class ItemDetailsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(item.ownerName, style: text.titleMedium),
+                          Text(item.ownerName, style: text.titleMedium?.copyWith(color: AppColors.ink)),
                           Text(item.ownerInfo, style: text.bodySmall?.copyWith(color: AppColors.inkMuted)),
                         ],
                       ),

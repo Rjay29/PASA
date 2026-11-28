@@ -69,8 +69,8 @@ class _ProfileTabState extends State<ProfileTab> {
               elevation: 0,
               child: ListTile(
                 leading: CircleAvatar(backgroundColor: categoryTint(item.category), child: Icon(categoryIcon(item.category), color: AppColors.teal)),
-                title: Text(item.title, style: text.titleMedium),
-                subtitle: Text(item.condition),
+                title: Text(item.title, style: text.titleMedium?.copyWith(color: AppColors.ink)),
+                subtitle: Text(item.condition, style: text.bodySmall?.copyWith(color: AppColors.inkMuted)),
                 trailing: TypeTag(item),
                 onTap: () => openItemDetails(context, item),
               ),
