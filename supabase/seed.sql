@@ -2,26 +2,34 @@
 --
 -- First create these users in the Supabase dashboard
 -- (Authentication > Users > Add user > Create new user, tick "Auto Confirm User"):
---   demo1@pasa.edu.ph
---   demo2@pasa.edu.ph
---   demo3@pasa.edu.ph
--- handle_new_user() creates their profiles; this script fills in the details
--- and adds demo items. Safe to re-run: it replaces the demo users' items.
+--   lloyd@pasa.edu.ph
+--   rjay@pasa.edu.ph
+--   dhan@pasa.edu.ph
+-- handle_new_user() normally creates their profiles; this script creates any that are
+-- missing, fills in the details and adds demo items.
+-- Safe to re-run: it replaces these users' items.
 
 do $$
 declare
-  u1 uuid := (select id from auth.users where email = 'demo1@pasa.edu.ph');
-  u2 uuid := (select id from auth.users where email = 'demo2@pasa.edu.ph');
-  u3 uuid := (select id from auth.users where email = 'demo3@pasa.edu.ph');
+  u1 uuid := (select id from auth.users where email = 'lloyd@pasa.edu.ph');
+  u2 uuid := (select id from auth.users where email = 'rjay@pasa.edu.ph');
+  u3 uuid := (select id from auth.users where email = 'dhan@pasa.edu.ph');
 begin
   if u1 is null or u2 is null or u3 is null then
-    raise exception 'Create demo1, demo2 and demo3@pasa.edu.ph in Authentication > Users first';
+    raise exception 'Create lloyd, rjay and dhan@pasa.edu.ph in Authentication > Users first';
   end if;
 
-  -- Profiles
-  update public.profiles set full_name = 'Ana Cruz',     course = 'BSCE', year_level = '4th year', campus = 'Main campus' where id = u1;
-  update public.profiles set full_name = 'Paolo Santos', course = 'BSIT', year_level = '4th year', campus = 'Main campus' where id = u2;
-  update public.profiles set full_name = 'Lia Gomez',    course = 'BSIS', year_level = '3rd year', campus = 'Main campus' where id = u3;
+  -- Profiles: create if missing, otherwise update
+  insert into public.profiles (id, email, full_name, course, year_level, campus)
+  values
+    (u1, 'lloyd@pasa.edu.ph', 'Lloyd', 'BSCE', '4th year', 'Main campus'),
+    (u2, 'rjay@pasa.edu.ph',  'Rjay',  'BSIT', '4th year', 'Main campus'),
+    (u3, 'dhan@pasa.edu.ph',  'Dhan',  'BSIS', '3rd year', 'Main campus')
+  on conflict (id) do update set
+    full_name  = excluded.full_name,
+    course     = excluded.course,
+    year_level = excluded.year_level,
+    campus     = excluded.campus;
 
   -- Items (replace any earlier demo items)
   delete from public.items where owner_id in (u1, u2, u3);
