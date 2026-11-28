@@ -8,6 +8,8 @@ class Item {
   final ListingType type;
   final double price;
   final double worth;
+  /// What the owner wants in return. Only set for swaps.
+  final String? swapFor;
   final bool mine;
   ItemStatus status;
   bool saved;
@@ -25,6 +27,7 @@ class Item {
     required this.type,
     this.price = 0,
     this.worth = 0,
+    this.swapFor,
     this.mine = false,
     this.status = ItemStatus.active,
     this.saved = false,

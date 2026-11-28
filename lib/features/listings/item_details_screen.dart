@@ -64,6 +64,11 @@ class ItemDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(item.description, style: text.bodyLarge?.copyWith(height: 1.4)),
+              if (item.swapFor != null) ...[
+                const SizedBox(height: 12),
+                Text('Looking for in return', style: text.titleSmall),
+                Text(item.swapFor!, style: text.bodyLarge),
+              ],
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(14),
