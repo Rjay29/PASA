@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
-import '../../state/app_state.dart';
+import '../../services/auth_service.dart';
 import 'brand_header.dart';
 import 'sign_up_screen.dart';
 import 'validators.dart';
@@ -59,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 24),
                       FilledButton(
                         onPressed: () {
-                          if (_formKey.currentState!.validate()) appState.login();
+                          if (_formKey.currentState!.validate()) authService.login();
                         },
                         child: const Text('Log in'),
                       ),

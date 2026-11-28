@@ -6,7 +6,8 @@ import '../../shared/widgets/choice_chip_row.dart';
 import '../../shared/widgets/content_width.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/type_tag.dart';
-import '../../state/app_state.dart';
+import '../../services/auth_service.dart';
+import '../../services/items_service.dart';
 import '../listings/item_details_screen.dart';
 
 class ProfileTab extends StatefulWidget {
@@ -21,8 +22,8 @@ class _ProfileTabState extends State<ProfileTab> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final listings = appState.myItems(ItemStatus.values[_statusIndex]);
-    final words = appState.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    final listings = itemsService.myItems(ItemStatus.values[_statusIndex]);
+    final words = authService.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     final initials = words.isEmpty ? '?' : words.map((w) => w[0]).take(2).join().toUpperCase();
 
     return ContentWidth(
@@ -44,8 +45,8 @@ class _ProfileTabState extends State<ProfileTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Semantics(header: true, child: Text(appState.name, style: text.titleLarge)),
-                    Text('${appState.course} ${appState.year}, ${appState.campus}', style: text.bodyMedium?.copyWith(color: AppColors.inkMuted)),
+                    Semantics(header: true, child: Text(authService.name, style: text.titleLarge)),
+                    Text('${authService.course} ${authService.year}, ${authService.campus}', style: text.bodyMedium?.copyWith(color: AppColors.inkMuted)),
                   ],
                 ),
               ),
@@ -76,7 +77,7 @@ class _ProfileTabState extends State<ProfileTab> {
               ),
             ),
           const SizedBox(height: 16),
-          OutlinedButton.icon(onPressed: appState.logout, icon: const Icon(Icons.logout), label: const Text('Log out')),
+          OutlinedButton.icon(onPressed: authService.logout, icon: const Icon(Icons.logout), label: const Text('Log out')),
         ],
       ),
     );
@@ -92,8 +93,8 @@ class _ImpactCard extends StatelessWidget {
     const label = TextStyle(color: Colors.white);
     return Semantics(
       container: true,
-      label: '${appState.passedOnCount} items passed on. Estimated value kept in use: '
-          '${appState.estimatedValueKept.toStringAsFixed(0)} pesos. Based on values you entered.',
+      label: '${itemsService.passedOnCount} items passed on. Estimated value kept in use: '
+          '${itemsService.estimatedValueKept.toStringAsFixed(0)} pesos. Based on values you entered.',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.all(20),
@@ -106,14 +107,14 @@ class _ImpactCard extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [Text('${appState.passedOnCount}', style: number), const Text('items passed on', style: label)],
+                    children: [Text('${itemsService.passedOnCount}', style: number), const Text('items passed on', style: label)],
                   ),
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('\u20B1${appState.estimatedValueKept.toStringAsFixed(0)}', style: number),
+                      Text('\u20B1${itemsService.estimatedValueKept.toStringAsFixed(0)}', style: number),
                       const Text('estimated value kept in use', style: label),
                     ],
                   ),

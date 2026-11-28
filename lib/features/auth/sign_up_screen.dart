@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_constants.dart';
-import '../../state/app_state.dart';
+import '../../services/auth_service.dart';
 import 'validators.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -24,7 +24,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    appState.signUp(_name.text.trim(), _course!, _year, _campus!);
+    authService.signUp(_name.text.trim(), _course!, _year, _campus!);
     Navigator.pop(context); // close this screen; app.dart shows the main app
   }
 

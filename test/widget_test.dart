@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pasa/app.dart';
-import 'package:pasa/state/app_state.dart';
+import 'package:pasa/services/auth_service.dart';
 
 void main() {
   testWidgets('login leads to the home screen', (tester) async {
-    appState.loggedIn = false;
+    authService.loggedIn = false;
     await tester.pumpWidget(const PasaApp());
     expect(find.text('Log in'), findsOneWidget);
 

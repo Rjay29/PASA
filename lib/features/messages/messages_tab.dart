@@ -4,7 +4,7 @@ import '../../core/theme/category_style.dart';
 import '../../shared/widgets/content_width.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/page_header.dart';
-import '../../state/app_state.dart';
+import '../../services/chat_service.dart';
 import 'chat_screen.dart';
 
 class MessagesTab extends StatelessWidget {
@@ -12,7 +12,7 @@ class MessagesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final chats = appState.chats.values.toList();
+    final chats = chatService.chats.values.toList();
     return ContentWidth(
       child: CustomScrollView(
         slivers: [
