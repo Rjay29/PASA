@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/category_style.dart';
+import '../../models/item.dart';
+import 'type_tag.dart';
+
+SliverGridDelegate itemGridDelegate(BuildContext context) {
+  final scale = MediaQuery.textScalerOf(context).scale(1.0);
+  return SliverGridDelegateWithMaxCrossAxisExtent(
+    maxCrossAxisExtent: 220,
+    mainAxisSpacing: 12,
+    crossAxisSpacing: 12,
+    mainAxisExtent: 176 + 56 * scale,
+  );
+}
+
+class ItemCard extends StatelessWidget {
+  final Item item;
+  final VoidCallback onTap;
+  final VoidCallback onToggleSave;
+  const ItemCard({super.key, required this.item, required this.onTap, required this.onToggleSave});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Stack(
+      children: [
+        Semantics(
+          button: true,
+          label: item.semanticLabel,
+          excludeSemantics: true,
+          onTap: onTap,
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: onTap,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 136,
+                    margin: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(color: categoryTint(item.category), borderRadius: BorderRadius.circular(14)),
+                    child: Center(child: Icon(categoryIcon(item.category), size: 48, color: AppColors.teal)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleMedium),
+                        Text(
+                          '${item.condition} \u00B7 ${item.course} ${item.year}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Positioned(left: 16, top: 16, child: IgnorePointer(child: ExcludeSemantics(child: TypeTag(item)))),
+        Positioned(
+          right: 8,
+          top: 8,
+          child: IconButton(
+            tooltip: item.saved ? 'Remove ${item.title} from saved' : 'Save ${item.title}',
+            style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.85)),
+            onPressed: onToggleSave,
+            icon: Icon(
+              item.saved ? Icons.favorite : Icons.favorite_border,
+              color: item.saved ? AppColors.danger : AppColors.ink,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

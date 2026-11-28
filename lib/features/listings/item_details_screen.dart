@@ -1,0 +1,160 @@
+import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/category_style.dart';
+import '../../models/item.dart';
+import '../../shared/widgets/content_width.dart';
+import '../../shared/widgets/type_tag.dart';
+import '../../state/app_state.dart';
+import '../messages/chat_screen.dart';
+
+void openItemDetails(BuildContext context, Item item) =>
+    Navigator.push(context, MaterialPageRoute(builder: (_) => ItemDetailsScreen(item: item)));
+
+class ItemDetailsScreen extends StatelessWidget {
+  final Item item;
+  const ItemDetailsScreen({super.key, required this.item});
+
+  ItemStatus get _completedStatus => switch (item.type) {
+        ListingType.free => ItemStatus.given,
+        ListingType.swap => ItemStatus.swapped,
+        ListingType.sell => ItemStatus.sold,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return ListenableBuilder(
+      listenable: appState,
+      builder: (context, _) => Scaffold(
+        appBar: AppBar(
+          actions: [
+            if (!item.mine)
+              IconButton(
+                tooltip: item.saved ? 'Remove from saved' : 'Save item',
+                icon: Icon(item.saved ? Icons.favorite : Icons.favorite_border, color: item.saved ? AppColors.danger : AppColors.ink),
+                onPressed: () => appState.toggleSave(item),
+              ),
+          ],
+        ),
+        body: ContentWidth(
+          maxWidth: 720,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  height: 220,
+                  decoration: BoxDecoration(color: categoryTint(item.category), borderRadius: BorderRadius.circular(24)),
+                  child: Center(child: Icon(categoryIcon(item.category), size: 96, color: AppColors.teal)),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Semantics(header: true, child: Text(item.title, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w900))),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  TypeTag(item),
+                  Chip(label: Text(item.condition), backgroundColor: Colors.white),
+                  Chip(label: Text(item.category), backgroundColor: Colors.white),
+                  Chip(label: Text('${item.course} ${item.year}'), backgroundColor: Colors.white),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(item.description, style: text.bodyLarge?.copyWith(height: 1.4)),
+              const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                child: Row(
+                  children: [
+                    ExcludeSemantics(
+                      child: CircleAvatar(
+                        backgroundColor: AppColors.marigold,
+                        child: Text(item.ownerName[0], style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.ink)),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item.ownerName, style: text.titleMedium),
+                          Text(item.ownerInfo, style: text.bodySmall?.copyWith(color: AppColors.inkMuted)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: _Actions(item: item, completedStatus: _completedStatus),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Actions extends StatelessWidget {
+  final Item item;
+  final ItemStatus completedStatus;
+  const _Actions({required this.item, required this.completedStatus});
+
+  @override
+  Widget build(BuildContext context) {
+    if (item.mine) {
+      if (item.status != ItemStatus.active) {
+        return Text('Marked as ${item.status.name}', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium);
+      }
+      return Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () {
+                appState.removeItem(item);
+                Navigator.pop(context);
+              },
+              child: const Text('Delete'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: FilledButton(
+              onPressed: () => appState.markItem(item, completedStatus),
+              child: Text('Mark as ${completedStatus.name}'),
+            ),
+          ),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Reporting is not implemented yet in this prototype.')),
+            ),
+            child: const Text('Report'),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 2,
+          child: FilledButton.icon(
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(item: item))),
+            icon: const Icon(Icons.chat_bubble_outline),
+            label: const Text('Message owner'),
+          ),
+        ),
+      ],
+    );
+  }
+}

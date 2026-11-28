@@ -1,0 +1,12 @@
+import '../models/item.dart';
+
+List<Item> buildSeedItems() => [
+      Item(id: '1', title: 'Engineering drafting set', description: 'Complete set: T-square, triangles, compass, scale. Used for one semester.', category: 'Drafting tools', course: 'BSCE', year: '1st year', condition: 'Like new', ownerName: 'Ana Cruz', ownerInfo: 'BSCE 4th year, Main campus', type: ListingType.free, worth: 1200),
+      Item(id: '2', title: 'Calculus textbook (Stewart)', description: 'Few highlights in chapters 1 to 3. No torn pages.', category: 'Textbooks', course: 'BSIT', year: '1st year', condition: 'Good', ownerName: 'Paolo Santos', ownerInfo: 'BSIT 4th year, Main campus', type: ListingType.sell, price: 350, worth: 900),
+      Item(id: '3', title: 'Lab gown (size M)', description: 'Washed and ironed. Name tag area is clean.', category: 'Lab gowns', course: 'BSN', year: '2nd year', condition: 'Good', ownerName: 'Lia Gomez', ownerInfo: 'BSN 3rd year, East campus', type: ListingType.swap, worth: 400),
+      Item(id: '4', title: 'Casio fx-991EX', description: 'Works perfectly. Includes cover.', category: 'Calculators', course: 'BSIT', year: '3rd year', condition: 'Like new', ownerName: 'Jed Lim', ownerInfo: 'BSIT 4th year, Main campus', type: ListingType.sell, price: 600, worth: 1300),
+      Item(id: '5', title: 'PE uniform set', description: 'Shirt and jogging pants, size L.', category: 'Uniforms', course: 'BSBA', year: '1st year', condition: 'Fair', ownerName: 'Mia Tan', ownerInfo: 'BSBA 2nd year, East campus', type: ListingType.free, worth: 500),
+      Item(id: '6', title: 'Data Structures book', description: 'Latest edition, clean copy.', category: 'Textbooks', course: 'BSIT', year: '3rd year', condition: 'New', ownerName: 'Rey Diaz', ownerInfo: 'BSIT 4th year, Main campus', type: ListingType.sell, price: 450, worth: 1100),
+      Item(id: 'm1', title: 'Scientific calculator', description: 'My old calculator, still works.', category: 'Calculators', course: 'BSIT', year: '2nd year', condition: 'Good', ownerName: 'Mark Reyes', ownerInfo: 'BSIT 3rd year, Main campus', type: ListingType.sell, price: 300, worth: 800, mine: true),
+      Item(id: 'm2', title: 'Intro to Programming book', description: 'Given away last term.', category: 'Textbooks', course: 'BSIT', year: '1st year', condition: 'Good', ownerName: 'Mark Reyes', ownerInfo: 'BSIT 3rd year, Main campus', type: ListingType.free, worth: 700, mine: true, status: ItemStatus.given),
+    ];

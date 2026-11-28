@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/category_style.dart';
+import '../../models/item.dart';
+import '../../shared/widgets/choice_chip_row.dart';
+import '../../shared/widgets/content_width.dart';
+import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/type_tag.dart';
+import '../../state/app_state.dart';
+import '../listings/item_details_screen.dart';
+
+class ProfileTab extends StatefulWidget {
+  const ProfileTab({super.key});
+  @override
+  State<ProfileTab> createState() => _ProfileTabState();
+}
+
+class _ProfileTabState extends State<ProfileTab> {
+  int _statusIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final listings = appState.myItems(ItemStatus.values[_statusIndex]);
+    final words = appState.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    final initials = words.isEmpty ? '?' : words.map((w) => w[0]).take(2).join().toUpperCase();
+
+    return ContentWidth(
+      maxWidth: 720,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 104),
+        children: [
+          Row(
+            children: [
+              ExcludeSemantics(
+                child: CircleAvatar(
+                  radius: 32,
+                  backgroundColor: AppColors.marigold,
+                  child: Text(initials, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.ink)),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(header: true, child: Text(appState.name, style: text.titleLarge)),
+                    Text('${appState.course} ${appState.year}, ${appState.campus}', style: text.bodyMedium?.copyWith(color: AppColors.inkMuted)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const _ImpactCard(),
+          const SizedBox(height: 20),
+          Semantics(header: true, child: Text('My listings', style: text.titleMedium)),
+          const SizedBox(height: 8),
+          ChoiceChipRow(
+            labels: const ['Active', 'Given', 'Swapped', 'Sold'],
+            selected: _statusIndex,
+            onSelected: (i) => setState(() => _statusIndex = i),
+          ),
+          const SizedBox(height: 8),
+          if (listings.isEmpty) const SizedBox(height: 180, child: EmptyState(Icons.inventory_2_outlined, 'Nothing here yet.')),
+          for (final item in listings)
+            Card(
+              color: Colors.white,
+              elevation: 0,
+              child: ListTile(
+                leading: CircleAvatar(backgroundColor: categoryTint(item.category), child: Icon(categoryIcon(item.category), color: AppColors.teal)),
+                title: Text(item.title, style: text.titleMedium),
+                subtitle: Text(item.condition),
+                trailing: TypeTag(item),
+                onTap: () => openItemDetails(context, item),
+              ),
+            ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(onPressed: appState.logout, icon: const Icon(Icons.logout), label: const Text('Log out')),
+        ],
+      ),
+    );
+  }
+}
+
+class _ImpactCard extends StatelessWidget {
+  const _ImpactCard();
+
+  @override
+  Widget build(BuildContext context) {
+    const number = TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: AppColors.marigold);
+    const label = TextStyle(color: Colors.white);
+    return Semantics(
+      container: true,
+      label: '${appState.passedOnCount} items passed on. Estimated value kept in use: '
+          '${appState.estimatedValueKept.toStringAsFixed(0)} pesos. Based on values you entered.',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(color: AppColors.teal, borderRadius: BorderRadius.circular(20)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [Text('${appState.passedOnCount}', style: number), const Text('items passed on', style: label)],
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('\u20B1${appState.estimatedValueKept.toStringAsFixed(0)}', style: number),
+                      const Text('estimated value kept in use', style: label),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            const Text('Based on values you entered. Not verified.', style: TextStyle(fontSize: 12, color: Colors.white70)),
+          ],
+        ),
+      ),
+    );
+  }
+}
