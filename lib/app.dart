@@ -13,6 +13,7 @@ class PasaApp extends StatelessWidget {
       title: 'Pasa',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      darkTheme: buildAppThemeDark(),
       home: ListenableBuilder(
         listenable: appState,
         builder: (_, __) => appState.loggedIn ? const HomeShell() : const LoginScreen(),
