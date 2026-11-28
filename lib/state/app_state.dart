@@ -70,6 +70,14 @@ class AppState extends ChangeNotifier {
   // --- Chat ---
   Chat chatFor(Item i) => chats.putIfAbsent(i.id, () => Chat(i));
 
+  /// Creates the chat (if new) and notifies, so the Messages tab lists it right away.
+  /// Call from event handlers, not from build().
+  void openChat(Item i) {
+    if (chats.containsKey(i.id)) return;
+    chatFor(i);
+    notifyListeners();
+  }
+
   void sendMessage(Chat c, String text) {
     c.msgs.add(Msg(text, true));
     notifyListeners();

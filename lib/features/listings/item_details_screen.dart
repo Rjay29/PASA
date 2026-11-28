@@ -150,7 +150,10 @@ class _Actions extends StatelessWidget {
         Expanded(
           flex: 2,
           child: FilledButton.icon(
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(item: item))),
+            onPressed: () {
+              appState.openChat(item);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(item: item)));
+            },
             icon: const Icon(Icons.chat_bubble_outline),
             label: const Text('Message owner'),
           ),

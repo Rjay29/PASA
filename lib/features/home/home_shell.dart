@@ -40,7 +40,8 @@ class _HomeShellState extends State<HomeShell> {
         listenable: appState,
         builder: (_, __) => IndexedStack(
           index: _index,
-          children: const [HomeTab(), SavedTab(), MessagesTab(), ProfileTab()],
+          // Not const: const children are never rebuilt, so tabs would ignore appState changes.
+          children: [HomeTab(), SavedTab(), MessagesTab(), ProfileTab()],
         ),
       ),
     );
