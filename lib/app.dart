@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/login_screen.dart';
 import 'features/home/home_shell.dart';
-import 'state/app_state.dart';
+import 'services/auth_service.dart';
 
 class PasaApp extends StatelessWidget {
   const PasaApp({super.key});
@@ -13,9 +13,10 @@ class PasaApp extends StatelessWidget {
       title: 'Pasa',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      darkTheme: buildAppThemeDark(),
       home: ListenableBuilder(
-        listenable: appState,
-        builder: (_, __) => appState.loggedIn ? const HomeShell() : const LoginScreen(),
+        listenable: authService,
+        builder: (_, __) => authService.loggedIn ? const HomeShell() : const LoginScreen(),
       ),
     );
   }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
-import '../../state/app_state.dart';
+import '../../services/auth_service.dart';
+import '../../services/chat_service.dart';
+import '../../services/items_service.dart';
 import '../listings/post_item_screen.dart';
 import '../messages/messages_tab.dart';
 import '../profile/profile_tab.dart';
@@ -37,10 +39,11 @@ class _HomeShellState extends State<HomeShell> {
     final wide = isWide(context);
     final content = SafeArea(
       child: ListenableBuilder(
-        listenable: appState,
+        listenable: Listenable.merge([authService, itemsService, chatService]),
         builder: (_, __) => IndexedStack(
           index: _index,
-          children: const [HomeTab(), SavedTab(), MessagesTab(), ProfileTab()],
+          // Not const: const children are never rebuilt, so tabs would ignore service changes.
+          children: [HomeTab(), SavedTab(), MessagesTab(), ProfileTab()],
         ),
       ),
     );

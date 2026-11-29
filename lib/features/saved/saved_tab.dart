@@ -3,7 +3,7 @@ import '../../shared/widgets/content_width.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/item_card.dart';
 import '../../shared/widgets/page_header.dart';
-import '../../state/app_state.dart';
+import '../../services/items_service.dart';
 import '../listings/item_details_screen.dart';
 
 class SavedTab extends StatelessWidget {
@@ -11,7 +11,7 @@ class SavedTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = appState.savedItems;
+    final items = itemsService.savedItems;
     return ContentWidth(
       child: CustomScrollView(
         slivers: [
@@ -30,7 +30,7 @@ class SavedTab extends StatelessWidget {
                 itemBuilder: (ctx, i) => ItemCard(
                   item: items[i],
                   onTap: () => openItemDetails(ctx, items[i]),
-                  onToggleSave: () => appState.toggleSave(items[i]),
+                  onToggleSave: () => itemsService.toggleSave(items[i]),
                 ),
               ),
             ),

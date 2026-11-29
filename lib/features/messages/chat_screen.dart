@@ -6,7 +6,7 @@ import '../../models/chat.dart';
 import '../../models/item.dart';
 import '../../shared/widgets/content_width.dart';
 import '../../shared/widgets/type_tag.dart';
-import '../../state/app_state.dart';
+import '../../services/chat_service.dart';
 
 class ChatScreen extends StatefulWidget {
   final Item item;
@@ -26,7 +26,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   void _send(Chat chat, String text) {
     if (text.trim().isEmpty) return;
-    appState.sendMessage(chat, text.trim());
+    chatService.sendMessage(chat, text.trim());
     _controller.clear();
   }
 
@@ -57,19 +57,19 @@ class _ChatScreenState extends State<ChatScreen> {
     if (date == null || !mounted) return;
     final time = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 15, minute: 0));
     if (time == null || !mounted) return;
-    appState.proposeMeetup(chat, '$spot, ${date.month}/${date.day}/${date.year} at ${time.format(context)}');
+    chatService.proposeMeetup(chat, '$spot, ${date.month}/${date.day}/${date.year} at ${time.format(context)}');
   }
 
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    final chat = appState.chatFor(item);
+    final chat = chatService.chatFor(item);
     return Scaffold(
       appBar: AppBar(title: Text(item.ownerName)),
       body: ContentWidth(
         maxWidth: 720,
         child: ListenableBuilder(
-          listenable: appState,
+          listenable: chatService,
           builder: (context, _) {
             final rows = <Widget>[
               _ItemStrip(item: item),
@@ -142,7 +142,7 @@ class _ItemStrip extends StatelessWidget {
           children: [
             CircleAvatar(backgroundColor: categoryTint(item.category), child: Icon(categoryIcon(item.category), color: AppColors.teal)),
             const SizedBox(width: 12),
-            Expanded(child: Text(item.title, style: Theme.of(context).textTheme.titleMedium)),
+            Expanded(child: Text(item.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.ink))),
             TypeTag(item),
           ],
         ),
@@ -208,7 +208,7 @@ class _MeetupCard extends StatelessWidget {
                 children: [
                   FilledButton(
                     style: FilledButton.styleFrom(minimumSize: const Size(120, 48)),
-                    onPressed: () => appState.markMeetupAgreed(chat),
+                    onPressed: () => chatService.markMeetupAgreed(chat),
                     child: const Text('Mark as agreed'),
                   ),
                   TextButton(onPressed: onSuggestOther, child: const Text('Suggest another')),

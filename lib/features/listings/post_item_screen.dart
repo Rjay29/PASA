@@ -4,7 +4,8 @@ import '../../core/theme/app_colors.dart';
 import '../../models/item.dart';
 import '../../shared/widgets/choice_chip_row.dart';
 import '../../shared/widgets/content_width.dart';
-import '../../state/app_state.dart';
+import '../../services/auth_service.dart';
+import '../../services/items_service.dart';
 
 class PostItemScreen extends StatefulWidget {
   const PostItemScreen({super.key});
@@ -16,8 +17,9 @@ class _PostItemScreenState extends State<PostItemScreen> {
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _description = TextEditingController();
-  final _course = TextEditingController(text: appState.course);
+  final _course = TextEditingController(text: authService.course);
   final _value = TextEditingController();
+  final _swapFor = TextEditingController();
   String _category = categories.first;
   String _year = years.first;
   int _condition = 2;
@@ -26,6 +28,7 @@ class _PostItemScreenState extends State<PostItemScreen> {
   static const _types = [ListingType.sell, ListingType.swap, ListingType.free];
 
   bool get _selling => _types[_type] == ListingType.sell;
+  bool get _swapping => _types[_type] == ListingType.swap;
 
   @override
   void dispose() {
@@ -33,6 +36,7 @@ class _PostItemScreenState extends State<PostItemScreen> {
     _description.dispose();
     _course.dispose();
     _value.dispose();
+    _swapFor.dispose();
     super.dispose();
   }
 
@@ -41,7 +45,7 @@ class _PostItemScreenState extends State<PostItemScreen> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     final value = double.tryParse(_value.text.trim()) ?? 0;
-    appState.addItem(Item(
+    itemsService.addItem(Item(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       title: _title.text.trim(),
       description: _description.text.trim(),
@@ -49,11 +53,12 @@ class _PostItemScreenState extends State<PostItemScreen> {
       course: _course.text.trim().toUpperCase(),
       year: _year,
       condition: conditions[_condition],
-      ownerName: appState.name,
-      ownerInfo: '${appState.course} ${appState.year}, ${appState.campus}',
+      ownerName: authService.name,
+      ownerInfo: '${authService.course} ${authService.year}, ${authService.campus}',
       type: _types[_type],
       price: _selling ? value : 0,
       worth: value,
+      swapFor: _swapping && _swapFor.text.trim().isNotEmpty ? _swapFor.text.trim() : null,
       mine: true,
     ));
     Navigator.pop(context);
@@ -122,6 +127,18 @@ class _PostItemScreenState extends State<PostItemScreen> {
                     selected: _type,
                     onSelected: (i) => setState(() => _type = i),
                   ),
+                  if (_swapping) ...[
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _swapFor,
+                      maxLength: 200,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: 'Looking for in return',
+                        hintText: 'e.g. Lab gown size L, or a calculator',
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: _value,

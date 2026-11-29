@@ -46,3 +46,19 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+env.json
+
+# Signing keys
+*.jks
+*.keystore
+key.properties
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3

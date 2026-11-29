@@ -4,7 +4,8 @@ import '../../core/theme/category_style.dart';
 import '../../models/item.dart';
 import '../../shared/widgets/content_width.dart';
 import '../../shared/widgets/type_tag.dart';
-import '../../state/app_state.dart';
+import '../../services/chat_service.dart';
+import '../../services/items_service.dart';
 import '../messages/chat_screen.dart';
 
 void openItemDetails(BuildContext context, Item item) =>
@@ -23,8 +24,9 @@ class ItemDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final container = Theme.of(context).colorScheme.primaryContainer;
     return ListenableBuilder(
-      listenable: appState,
+      listenable: itemsService,
       builder: (context, _) => Scaffold(
         appBar: AppBar(
           actions: [
@@ -32,7 +34,7 @@ class ItemDetailsScreen extends StatelessWidget {
               IconButton(
                 tooltip: item.saved ? 'Remove from saved' : 'Save item',
                 icon: Icon(item.saved ? Icons.favorite : Icons.favorite_border, color: item.saved ? AppColors.danger : AppColors.ink),
-                onPressed: () => appState.toggleSave(item),
+                onPressed: () => itemsService.toggleSave(item),
               ),
           ],
         ),
@@ -56,13 +58,18 @@ class ItemDetailsScreen extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   TypeTag(item),
-                  Chip(label: Text(item.condition), backgroundColor: Colors.white),
-                  Chip(label: Text(item.category), backgroundColor: Colors.white),
-                  Chip(label: Text('${item.course} ${item.year}'), backgroundColor: Colors.white),
+                  Chip(label: Text(item.condition), backgroundColor: container),
+                  Chip(label: Text(item.category), backgroundColor: container),
+                  Chip(label: Text('${item.course} ${item.year}'), backgroundColor: container),
                 ],
               ),
               const SizedBox(height: 16),
               Text(item.description, style: text.bodyLarge?.copyWith(height: 1.4)),
+              if (item.swapFor != null) ...[
+                const SizedBox(height: 12),
+                Text('Looking for in return', style: text.titleSmall),
+                Text(item.swapFor!, style: text.bodyLarge),
+              ],
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(14),
@@ -80,7 +87,7 @@ class ItemDetailsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(item.ownerName, style: text.titleMedium),
+                          Text(item.ownerName, style: text.titleMedium?.copyWith(color: AppColors.ink)),
                           Text(item.ownerInfo, style: text.bodySmall?.copyWith(color: AppColors.inkMuted)),
                         ],
                       ),
@@ -118,7 +125,7 @@ class _Actions extends StatelessWidget {
           Expanded(
             child: OutlinedButton(
               onPressed: () {
-                appState.removeItem(item);
+                itemsService.removeItem(item);
                 Navigator.pop(context);
               },
               child: const Text('Delete'),
@@ -128,7 +135,7 @@ class _Actions extends StatelessWidget {
           Expanded(
             flex: 2,
             child: FilledButton(
-              onPressed: () => appState.markItem(item, completedStatus),
+              onPressed: () => itemsService.markItem(item, completedStatus),
               child: Text('Mark as ${completedStatus.name}'),
             ),
           ),
@@ -149,7 +156,10 @@ class _Actions extends StatelessWidget {
         Expanded(
           flex: 2,
           child: FilledButton.icon(
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(item: item))),
+            onPressed: () {
+              chatService.openChat(item);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(item: item)));
+            },
             icon: const Icon(Icons.chat_bubble_outline),
             label: const Text('Message owner'),
           ),

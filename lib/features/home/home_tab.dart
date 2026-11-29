@@ -7,7 +7,8 @@ import '../../shared/widgets/content_width.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/item_card.dart';
 import '../../shared/widgets/page_header.dart';
-import '../../state/app_state.dart';
+import '../../services/auth_service.dart';
+import '../../services/items_service.dart';
 import '../listings/item_details_screen.dart';
 
 class HomeTab extends StatefulWidget {
@@ -25,12 +26,12 @@ class _HomeTabState extends State<HomeTab> {
   static const _chipPadding = EdgeInsets.symmetric(horizontal: 16);
 
   /// Items from the user's own course and year level are listed first.
-  int _relevance(Item i) => (i.course == appState.course ? 2 : 0) + (i.year == appState.year ? 1 : 0);
+  int _relevance(Item i) => (i.course == authService.course ? 2 : 0) + (i.year == authService.year ? 1 : 0);
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final items = appState.browse(
+    final items = itemsService.browse(
       query: _query,
       category: _category == 0 ? null : categories[_category - 1],
       type: _typeFilters[_type],
@@ -43,7 +44,7 @@ class _HomeTabState extends State<HomeTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PageHeader(title: 'Hi, ${appState.name.split(' ').first}', subtitle: 'What does your semester need?'),
+                PageHeader(title: 'Hi, ${authService.name.split(' ').first}', subtitle: 'What does your semester need?'),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: TextField(
@@ -77,7 +78,7 @@ class _HomeTabState extends State<HomeTab> {
                       Expanded(
                         child: Semantics(
                           header: true,
-                          child: Text('Matched to ${appState.course} ${appState.year} first', style: text.titleMedium),
+                          child: Text('Matched to ${authService.course} ${authService.year} first', style: text.titleMedium),
                         ),
                       ),
                       Text('${items.length} items', style: text.bodySmall?.copyWith(color: AppColors.inkMuted)),
@@ -101,7 +102,7 @@ class _HomeTabState extends State<HomeTab> {
                 itemBuilder: (ctx, i) => ItemCard(
                   item: items[i],
                   onTap: () => openItemDetails(ctx, items[i]),
-                  onToggleSave: () => appState.toggleSave(items[i]),
+                  onToggleSave: () => itemsService.toggleSave(items[i]),
                 ),
               ),
             ),
