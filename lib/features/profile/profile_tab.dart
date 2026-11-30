@@ -22,6 +22,9 @@ class _ProfileTabState extends State<ProfileTab> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    // White cards suit the cream light theme but glare in dark mode, so use the theme's colours there.
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final listings = itemsService.myItems(ItemStatus.values[_statusIndex]);
     final words = authService.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     final initials = words.isEmpty ? '?' : words.map((w) => w[0]).take(2).join().toUpperCase();
@@ -66,12 +69,12 @@ class _ProfileTabState extends State<ProfileTab> {
           if (listings.isEmpty) const SizedBox(height: 180, child: EmptyState(Icons.inventory_2_outlined, 'Nothing here yet.')),
           for (final item in listings)
             Card(
-              color: Colors.white,
+              color: dark ? scheme.surfaceContainerHighest : Colors.white,
               elevation: 0,
               child: ListTile(
                 leading: CircleAvatar(backgroundColor: categoryTint(item.category), child: Icon(categoryIcon(item.category), color: AppColors.teal)),
-                title: Text(item.title, style: text.titleMedium?.copyWith(color: AppColors.ink)),
-                subtitle: Text(item.condition, style: text.bodySmall?.copyWith(color: AppColors.inkMuted)),
+                title: Text(item.title, style: text.titleMedium?.copyWith(color: dark ? scheme.onSurface : AppColors.ink)),
+                subtitle: Text(item.condition, style: text.bodySmall?.copyWith(color: dark ? scheme.onSurfaceVariant : AppColors.inkMuted)),
                 trailing: TypeTag(item),
                 onTap: () => openItemDetails(context, item),
               ),
