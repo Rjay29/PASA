@@ -77,7 +77,7 @@ class _ProfileTabState extends State<ProfileTab> {
               ),
             ),
           const SizedBox(height: 16),
-          OutlinedButton.icon(onPressed: authService.logout, icon: const Icon(Icons.logout), label: const Text('Log out')),
+          OutlinedButton.icon(onPressed: authService.logOut, icon: const Icon(Icons.logout), label: const Text('Log out')),
         ],
       ),
     );
