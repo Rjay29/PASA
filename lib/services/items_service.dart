@@ -185,14 +185,37 @@ class ItemsService extends ChangeNotifier {
     }
   }
 
-  void markItem(Item i, ItemStatus s) {
+  /// Returns a message to show, or null when it worked.
+  Future<String?> markItem(Item i, ItemStatus s) async {
+    if (_useSupabase) {
+      try {
+        await _db.from('items').update({'status': s.name}).eq('id', i.id);
+      } catch (e) {
+        debugPrint('Updating item failed: $e');
+        return "Couldn't update the item. Check your internet and try again.";
+      }
+    }
     i.status = s;
     notifyListeners();
+    return null;
   }
 
-  void removeItem(Item i) {
+  /// Returns a message to show, or null when it worked.
+  Future<String?> deleteItem(Item i) async {
+    if (_useSupabase) {
+      try {
+        await _db.from('items').delete().eq('id', i.id);
+      } catch (e) {
+        debugPrint('Deleting item failed: $e');
+        return "Couldn't delete the item. Check your internet and try again.";
+      }
+      // The item goes first, so it disappears for everyone even if the photo can't be removed.
+      final path = i.photoUrl;
+      if (path != null && path.isNotEmpty && !path.startsWith('http')) await _removePhoto(path);
+    }
     items.remove(i);
     notifyListeners();
+    return null;
   }
 }
 

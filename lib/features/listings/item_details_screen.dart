@@ -113,13 +113,58 @@ class ItemDetailsScreen extends StatelessWidget {
   }
 }
 
-class _Actions extends StatelessWidget {
+class _Actions extends StatefulWidget {
   final Item item;
   final ItemStatus completedStatus;
   const _Actions({required this.item, required this.completedStatus});
 
   @override
+  State<_Actions> createState() => _ActionsState();
+}
+
+class _ActionsState extends State<_Actions> {
+  bool _busy = false;
+
+  Item get item => widget.item;
+  ItemStatus get completedStatus => widget.completedStatus;
+
+  Future<void> _mark() async {
+    setState(() => _busy = true);
+    final error = await itemsService.markItem(item, completedStatus);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (error != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+  }
+
+  Future<void> _delete() async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete this item?'),
+        content: const Text("It will be removed for everyone, with its photo. This can't be undone."),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
+    setState(() => _busy = true);
+    final error = await itemsService.deleteItem(item);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    final messenger = ScaffoldMessenger.of(context);
+    if (error != null) {
+      messenger.showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+    Navigator.pop(context);
+    messenger.showSnackBar(const SnackBar(content: Text('Item deleted.')));
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_busy) return const Center(heightFactor: 1.5, child: CircularProgressIndicator());
     if (item.mine) {
       if (item.status != ItemStatus.active) {
         return Text('Marked as ${item.status.name}', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium);
@@ -127,19 +172,13 @@ class _Actions extends StatelessWidget {
       return Row(
         children: [
           Expanded(
-            child: OutlinedButton(
-              onPressed: () {
-                itemsService.removeItem(item);
-                Navigator.pop(context);
-              },
-              child: const Text('Delete'),
-            ),
+            child: OutlinedButton(onPressed: _delete, child: const Text('Delete')),
           ),
           const SizedBox(width: 12),
           Expanded(
             flex: 2,
             child: FilledButton(
-              onPressed: () => itemsService.markItem(item, completedStatus),
+              onPressed: _mark,
               child: Text('Mark as ${completedStatus.name}'),
             ),
           ),
