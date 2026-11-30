@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/category_style.dart';
 import '../../models/item.dart';
@@ -6,12 +7,38 @@ import 'type_tag.dart';
 
 SliverGridDelegate itemGridDelegate(BuildContext context) {
   final scale = MediaQuery.textScalerOf(context).scale(1.0);
-  return SliverGridDelegateWithMaxCrossAxisExtent(
+  return _ItemGridDelegate(
     maxCrossAxisExtent: 220,
     mainAxisSpacing: 12,
     crossAxisSpacing: 12,
     mainAxisExtent: 176 + 56 * scale,
   );
+}
+
+class _ItemGridDelegate extends SliverGridDelegateWithMaxCrossAxisExtent {
+  const _ItemGridDelegate({
+    required super.maxCrossAxisExtent,
+    super.mainAxisSpacing,
+    super.crossAxisSpacing,
+    super.mainAxisExtent,
+  });
+
+  @override
+  SliverGridLayout getLayout(SliverConstraints constraints) {
+    // On app start the phone can report a zero-width screen for one frame.
+    // Draw nothing then, instead of tripping the grid's debug check.
+    if (constraints.crossAxisExtent <= 0) {
+      return const SliverGridRegularTileLayout(
+        crossAxisCount: 1,
+        mainAxisStride: 0,
+        crossAxisStride: 0,
+        childMainAxisExtent: 0,
+        childCrossAxisExtent: 0,
+        reverseCrossAxis: false,
+      );
+    }
+    return super.getLayout(constraints);
+  }
 }
 
 class ItemCard extends StatelessWidget {

@@ -3,15 +3,15 @@ import '../core/constants/app_constants.dart';
 import '../models/chat.dart';
 import '../models/item.dart';
 
-/// Chats with item owners. In-memory with simulated replies for now;
-/// feat/messaging moves it to Supabase (Conversation/Message models).
+/// Chats with item owners. Fake for now, with made-up replies.
+/// The messaging branch moves this to Supabase.
 class ChatService extends ChangeNotifier {
   final Map<String, Chat> chats = {};
 
   Chat chatFor(Item i) => chats.putIfAbsent(i.id, () => Chat(i));
 
-  /// Creates the chat (if new) and notifies, so the Messages tab lists it right away.
-  /// Call from event handlers, not from build().
+  /// Tells the Messages tab right away so the new chat shows up.
+  /// Don't call this from build(): it would redraw while drawing.
   void openChat(Item i) {
     if (chats.containsKey(i.id)) return;
     chatFor(i);

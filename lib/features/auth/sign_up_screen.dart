@@ -12,6 +12,9 @@ class SignUpScreen extends StatefulWidget {
 class _SignUpScreenState extends State<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _busy = false;
   String? _course;
   String? _campus = campuses.length == 1 ? campuses.first : null;
   String _year = years.first;
@@ -19,13 +22,29 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
-    authService.signUp(_name.text.trim(), _course!, _year, _campus!);
-    Navigator.pop(context); // close this screen; app.dart shows the main app
+  Future<void> _submit() async {
+    if (_busy || !_formKey.currentState!.validate()) return;
+    setState(() => _busy = true);
+    final error = await authService.signUp(
+      email: _email.text,
+      password: _password.text,
+      fullName: _name.text.trim(),
+      course: _course!,
+      year: _year,
+      campus: _campus!,
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+    Navigator.pop(context); // app.dart already switched to the home screen behind this one
   }
 
   @override
@@ -54,6 +73,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
+                        controller: _email,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.email],
@@ -62,6 +82,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
+                        controller: _password,
                         obscureText: true,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.newPassword],
@@ -95,7 +116,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         validator: requiredField,
                       ),
                       const SizedBox(height: 24),
-                      FilledButton(onPressed: _submit, child: const Text('Sign up')),
+                      FilledButton(
+                        onPressed: _busy ? null : _submit,
+                        child: _busy
+                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Text('Sign up'),
+                      ),
                     ],
                   ),
                 ),

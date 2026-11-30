@@ -5,8 +5,8 @@
 --   lloyd@pasa.edu.ph
 --   rjay@pasa.edu.ph
 --   dhan@pasa.edu.ph
--- handle_new_user() normally creates their profiles; this script creates any that are
--- missing, fills in the details and adds demo items.
+-- Sign-up normally creates their profiles. This script adds any that are missing,
+-- fills in their details and adds demo items.
 -- Safe to re-run: it replaces these users' items.
 
 do $$

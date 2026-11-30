@@ -63,7 +63,7 @@ ThemeData buildAppTheme() {
   );
 }
 
-// TODO: cleanup, remove redundancy
+// TODO(pasa): Much of this repeats the light theme. Merge the shared parts.
 ThemeData buildAppThemeDark() {
   final scheme = ColorScheme.fromSeed(seedColor: AppColors.teal, brightness: Brightness.dark).copyWith(
     primary: AppColors.cream,

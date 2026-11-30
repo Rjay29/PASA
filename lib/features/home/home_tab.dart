@@ -28,6 +28,11 @@ class _HomeTabState extends State<HomeTab> {
   /// Items from the user's own course and year level are listed first.
   int _relevance(Item i) => (i.course == authService.course ? 2 : 0) + (i.year == authService.year ? 1 : 0);
 
+  String _greeting() {
+    final first = authService.name.trim().split(RegExp(r'\s+')).first;
+    return first.isEmpty ? 'Hi there' : 'Hi, $first';
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -44,7 +49,7 @@ class _HomeTabState extends State<HomeTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PageHeader(title: 'Hi, ${authService.name.split(' ').first}', subtitle: 'What does your semester need?'),
+                PageHeader(title: _greeting(), subtitle: 'What does your semester need?'),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: TextField(

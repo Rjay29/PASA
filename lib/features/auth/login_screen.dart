@@ -13,7 +13,26 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   bool _hidePassword = true;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _logIn() async {
+    if (_busy || !_formKey.currentState!.validate()) return;
+    setState(() => _busy = true);
+    final error = await authService.logIn(_email.text, _password.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (error != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const BrandHeader('Pass it on. Save a semester.'),
                       const SizedBox(height: 32),
                       TextFormField(
+                        controller: _email,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.email],
@@ -42,6 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
+                        controller: _password,
                         obscureText: _hidePassword,
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.password],
@@ -55,13 +76,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         validator: passwordField,
+                        onFieldSubmitted: (_) => _logIn(),
                       ),
                       const SizedBox(height: 24),
                       FilledButton(
-                        onPressed: () {
-                          if (_formKey.currentState!.validate()) authService.login();
-                        },
-                        child: const Text('Log in'),
+                        onPressed: _busy ? null : _logIn,
+                        child: _busy
+                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Text('Log in'),
                       ),
                       TextButton(
                         onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
@@ -74,20 +96,23 @@ class _LoginScreenState extends State<LoginScreen> {
                         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpScreen())),
                         child: const Text('Create account'),
                       ),
-                      const SizedBox(height: 24),
-                      const Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.info_outline, size: 18, color: AppColors.inkMuted),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Prototype build: sign-in is not connected to a server yet, and data resets when the app closes.',
-                              style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
+                      // Only without env.json, so testers know nothing is saved.
+                      if (!authService.usesSupabase) ...[
+                        const SizedBox(height: 24),
+                        const Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.info_outline, size: 18, color: AppColors.inkMuted),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Prototype build: sign-in is not connected to a server yet, and data resets when the app closes.',
+                                style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),

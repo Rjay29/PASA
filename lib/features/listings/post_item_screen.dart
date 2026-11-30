@@ -161,7 +161,7 @@ class _PostItemScreenState extends State<PostItemScreen> {
   }
 }
 
-/// Photo upload is not implemented yet; this slot is for that
+/// Placeholder until photo upload is built.
 class _PhotoPlaceholder extends StatelessWidget {
   const _PhotoPlaceholder();
 
