@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/seed_items.dart';
@@ -103,9 +104,55 @@ class ItemsService extends ChangeNotifier {
   double get estimatedValueKept =>
       items.where((i) => i.mine && i.status != ItemStatus.active).fold(0.0, (sum, i) => sum + i.worth);
 
-  void addItem(Item i) {
-    items.insert(0, i);
-    notifyListeners();
+  /// Saves a new item, with an optional photo. Returns a message to show, or null when it worked.
+  /// The photo goes up first, so a failure never leaves an item pointing at a missing photo.
+  Future<String?> postItem(Item draft, {Uint8List? photo, String? photoName}) async {
+    final uid = _userId;
+    if (!_useSupabase || uid == null) {
+      items.insert(0, draft);
+      notifyListeners();
+      return null;
+    }
+    // Made here so the photo can be stored under the item's id before the item exists.
+    final id = _newId();
+    String? path;
+    if (photo != null) {
+      path = '$uid/$id/1.jpg';
+      try {
+        await _db.storage.from('item-photos').uploadBinary(
+              path,
+              photo,
+              // The picker can keep a PNG as PNG; tell storage the real type so it displays right.
+              fileOptions: FileOptions(contentType: (photoName ?? '').toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg'),
+            );
+      } catch (e) {
+        debugPrint('Photo upload failed: $e');
+        return "Couldn't upload the photo. Check your internet and try again.";
+      }
+    }
+    try {
+      final row = await _db
+          .from('items')
+          .insert({...draft.toMap(), 'id': id, 'owner_id': uid, 'photo_url': path})
+          .select(_select)
+          .single();
+      items.insert(0, Item.fromMap(row, currentUserId: uid));
+      notifyListeners();
+      return null;
+    } catch (e) {
+      debugPrint('Posting item failed: $e');
+      if (path != null) await _removePhoto(path);
+      return "Couldn't post the item. Please try again.";
+    }
+  }
+
+  Future<void> _removePhoto(String path) async {
+    try {
+      await _db.storage.from('item-photos').remove([path]);
+    } catch (e) {
+      // Not fatal: no item points to this photo, so nobody will see it.
+      debugPrint('Could not remove photo $path: $e');
+    }
   }
 
   void toggleSave(Item i) {
@@ -122,6 +169,16 @@ class ItemsService extends ChangeNotifier {
     items.remove(i);
     notifyListeners();
   }
+}
+
+/// A random id in the same format the database uses (UUID v4).
+String _newId() {
+  final rnd = Random.secure();
+  final b = List<int>.generate(16, (_) => rnd.nextInt(256));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
+  return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
 }
 
 final itemsService = ItemsService();
