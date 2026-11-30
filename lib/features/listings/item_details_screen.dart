@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/category_style.dart';
 import '../../models/item.dart';
 import '../../shared/widgets/content_width.dart';
+import '../../shared/widgets/item_card.dart';
 import '../../shared/widgets/type_tag.dart';
 import '../../services/chat_service.dart';
 import '../../services/items_service.dart';
@@ -43,15 +43,11 @@ class ItemDetailsScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
-              ExcludeSemantics(
-                child: Container(
-                  height: 220,
-                  decoration: BoxDecoration(color: categoryTint(item.category), borderRadius: BorderRadius.circular(24)),
-                  child: Center(child: Icon(categoryIcon(item.category), size: 96, color: AppColors.teal)),
-                ),
-              ),
+              ExcludeSemantics(child: ItemPhoto(item, height: 220, radius: 24, iconSize: 96)),
               const SizedBox(height: 16),
               Semantics(header: true, child: Text(item.title, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w900))),
+              const SizedBox(height: 4),
+              Text(item.priceLabel, style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
@@ -88,7 +84,7 @@ class ItemDetailsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(item.ownerName, style: text.titleMedium?.copyWith(color: AppColors.ink)),
+                          Text(item.ownerName.trim().isEmpty ? 'Unknown owner' : item.ownerName, style: text.titleMedium?.copyWith(color: AppColors.ink)),
                           Text(item.ownerInfo, style: text.bodySmall?.copyWith(color: AppColors.inkMuted)),
                         ],
                       ),

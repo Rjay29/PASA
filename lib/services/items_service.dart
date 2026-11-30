@@ -87,6 +87,16 @@ class ItemsService extends ChangeNotifier {
         .toList();
   }
 
+  /// Items keep only the photo's storage path, so moving to a new Supabase
+  /// project doesn't break old photos. This turns it into a link to load.
+  String? photoLink(Item i) {
+    final path = i.photoUrl;
+    if (path == null || path.isEmpty) return null;
+    if (path.startsWith('http')) return path;
+    if (!_useSupabase) return null;
+    return _db.storage.from('item-photos').getPublicUrl(path);
+  }
+
   List<Item> get savedItems => items.where((i) => i.saved && i.status == ItemStatus.active).toList();
   List<Item> myItems(ItemStatus s) => items.where((i) => i.mine && i.status == s).toList();
   int get passedOnCount => items.where((i) => i.mine && i.status != ItemStatus.active).length;

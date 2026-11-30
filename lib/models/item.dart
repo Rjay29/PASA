@@ -93,6 +93,13 @@ class Item {
         ListingType.sell => '\u20B1${price.toStringAsFixed(0)}',
       };
 
+  /// Shown big on the details screen.
+  String get priceLabel => switch (type) {
+        ListingType.free => 'Free',
+        ListingType.swap => 'For swap',
+        ListingType.sell => '₱${price == price.roundToDouble() ? price.toStringAsFixed(0) : price.toStringAsFixed(2)}',
+      };
+
   String get semanticLabel {
     final offer = switch (type) {
       ListingType.free => 'free',
