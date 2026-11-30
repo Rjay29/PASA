@@ -29,6 +29,10 @@ class AuthService extends ChangeNotifier {
   /// Call once after Supabase.initialize().
   void useSupabase() {
     _useSupabase = true;
+    // Supabase keeps the last login on the phone. Use it right away so a
+    // returning user skips the login screen instead of seeing it flash.
+    final saved = _auth.currentUser;
+    if (saved != null) _setUser(saved);
     _auth.onAuthStateChange.listen((data) {
       final user = data.session?.user;
       if (user == null) {
