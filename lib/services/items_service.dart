@@ -55,11 +55,18 @@ class ItemsService extends ChangeNotifier {
       final results = await Future.wait([
         _db.from('items').select(_select).eq('status', 'active').order('created_at', ascending: false).limit(500),
         _db.from('saved_items').select('item_id').eq('user_id', uid),
+        // All of the user's own items, including given, swapped and sold, for the profile tab.
+        _db.from('items').select(_select).eq('owner_id', uid).order('created_at', ascending: false),
       ]);
       // Skip if the user logged out or switched accounts while this was loading.
       if (_userId != uid) return true;
       final saved = {for (final r in results[1]) r['item_id'] as String};
-      items = [for (final r in results[0]) Item.fromMap(r, currentUserId: uid, saved: saved.contains(r['id']))];
+      // The user's active items come back in both lists; keep one copy of each.
+      final byId = <String, Item>{
+        for (final r in [...results[0], ...results[2]])
+          r['id'] as String: Item.fromMap(r, currentUserId: uid, saved: saved.contains(r['id'])),
+      };
+      items = byId.values.toList();
       state = LoadState.ready;
       notifyListeners();
       return true;
