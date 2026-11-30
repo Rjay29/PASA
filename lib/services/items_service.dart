@@ -71,14 +71,18 @@ class ItemsService extends ChangeNotifier {
     }
   }
 
-  List<Item> browse({String query = '', String? category, ListingType? type}) {
+  List<Item> browse({String query = '', String? category, ListingType? type, String? course, String? year}) {
     final q = query.trim().toLowerCase();
+    // Posted items store the course as typed, so "BSED" should match "BSEd".
+    final c = course?.toLowerCase();
     return items
         .where((i) =>
             !i.mine &&
             i.status == ItemStatus.active &&
             (category == null || i.category == category) &&
             (type == null || i.type == type) &&
+            (c == null || i.course.toLowerCase() == c) &&
+            (year == null || i.year == year) &&
             (q.isEmpty || i.title.toLowerCase().contains(q) || i.description.toLowerCase().contains(q)))
         .toList();
   }

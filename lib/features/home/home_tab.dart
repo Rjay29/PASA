@@ -22,6 +22,8 @@ class _HomeTabState extends State<HomeTab> {
   String _query = '';
   int _category = 0;
   int _type = 0;
+  String? _course;
+  int _year = 0;
 
   static const _typeFilters = <ListingType?>[null, ListingType.free, ListingType.swap, ListingType.sell];
   static const _chipPadding = EdgeInsets.symmetric(horizontal: 16);
@@ -51,8 +53,13 @@ class _HomeTabState extends State<HomeTab> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final items = itemsService.browse(query: _query, category: _category == 0 ? null : categories[_category - 1], type: _typeFilters[_type])
-      ..sort(_byRelevanceThenNewest);
+    final items = itemsService.browse(
+      query: _query,
+      category: _category == 0 ? null : categories[_category - 1],
+      type: _typeFilters[_type],
+      course: _course,
+      year: _year == 0 ? null : years[_year - 1],
+    )..sort(_byRelevanceThenNewest);
 
     return ContentWidth(
       child: RefreshIndicator(
@@ -91,6 +98,25 @@ class _HomeTabState extends State<HomeTab> {
                     selected: _type,
                     onSelected: (i) => setState(() => _type = i),
                     padding: _chipPadding,
+                  ),
+                  _FilterLabel('Year level'),
+                  ChoiceChipRow(
+                    labels: ['Any year', ...years],
+                    selected: _year,
+                    onSelected: (i) => setState(() => _year = i),
+                    padding: _chipPadding,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: DropdownButtonFormField<String?>(
+                      initialValue: _course,
+                      decoration: const InputDecoration(labelText: 'Course'),
+                      items: [
+                        const DropdownMenuItem(value: null, child: Text('Any course')),
+                        for (final c in courses) DropdownMenuItem(value: c, child: Text(c)),
+                      ],
+                      onChanged: (v) => setState(() => _course = v),
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
