@@ -28,8 +28,8 @@ end;
 $$;
 
 -- =========================================================================
--- Profiles: one row per auth user, created by handle_new_user()
--- course and campus are plain text; the allowed values live in the app
+-- Profiles: one per user, made automatically at sign-up.
+-- course and campus are plain text; the app's dropdowns decide the choices
 -- (lib/core/constants/app_constants.dart).
 -- =========================================================================
 create table if not exists public.profiles (
@@ -50,7 +50,7 @@ create trigger profiles_set_updated_at
   for each row execute function public.set_updated_at();
 
 -- Creates the profile when a user signs up, and rejects non-school emails.
--- Raising here aborts the auth.users insert, so the sign-up fails.
+-- An error here cancels the whole sign-up.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -131,7 +131,7 @@ create table if not exists public.saved_items (
 create index if not exists saved_items_item_idx on public.saved_items (item_id);
 
 -- =========================================================================
--- Conversations: one per (item, buyer). The seller is the item owner.
+-- Conversations: one per item and buyer. The seller is the item's owner.
 -- =========================================================================
 create table if not exists public.conversations (
   id             uuid primary key default gen_random_uuid(),
@@ -186,8 +186,8 @@ create trigger messages_touch_conversation
   after insert on public.messages
   for each row execute function public.touch_conversation();
 
--- True if the current user is the buyer or seller in the conversation.
--- security definer so the messages policies don't recurse through conversations RLS.
+-- True if the current user is the buyer or seller in this chat.
+-- Runs with owner rights so the messages rules don't loop back through the chat rules.
 create or replace function public.is_conversation_participant(conv_id uuid)
 returns boolean
 language sql
@@ -284,8 +284,8 @@ create policy "messages: participants send as themselves" on public.messages
   );
 
 -- =========================================================================
--- Storage: item photos (public read; users upload into a folder named after their user id)
--- Path convention: item-photos/<user id>/<file name>
+-- Storage: item photos. Anyone can view; users upload only to their own folder:
+-- item-photos/<user id>/<file name>
 -- =========================================================================
 insert into storage.buckets (id, name, public)
 values ('item-photos', 'item-photos', true)
@@ -312,7 +312,7 @@ create policy "item-photos: users delete own files" on storage.objects
   );
 
 -- =========================================================================
--- Realtime: stream new chat messages
+-- Realtime: push new chat messages to the app
 -- =========================================================================
 do $$ begin
   alter publication supabase_realtime add table public.messages;

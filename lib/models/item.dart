@@ -5,7 +5,7 @@ enum ItemStatus { active, given, swapped, sold }
 class Item {
   final String id, title, description, category, course, year, condition;
   final String ownerName, ownerInfo;
-  /// profiles.id of the owner. Null for the in-memory fake data.
+  /// Null for fake data, which has no real owner.
   final String? ownerId;
   final String? photoUrl;
   final ListingType type;
@@ -38,11 +38,8 @@ class Item {
     this.saved = false,
   });
 
-  /// Builds an item from a row of public.items.
-  ///
-  /// Select the owner with it to fill ownerName/ownerInfo:
+  /// The query must also fetch the owner, or ownerName and ownerInfo stay empty:
   /// `select('*, owner:profiles(full_name, course, year_level, campus)')`.
-  /// [currentUserId] sets [mine]; [saved] comes from public.saved_items.
   factory Item.fromMap(Map<String, dynamic> m, {String? currentUserId, bool saved = false}) {
     final owner = m['owner'] as Map<String, dynamic>?;
     final ownerId = m['owner_id'] as String?;
@@ -68,7 +65,7 @@ class Item {
     );
   }
 
-  /// Columns for inserting/updating public.items. id and timestamps are set by the database.
+  /// id and dates are left out because the database fills them in.
   Map<String, dynamic> toMap() => {
         'owner_id': ownerId,
         'title': title,

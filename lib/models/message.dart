@@ -1,4 +1,3 @@
-/// A row of public.messages.
 class Message {
   final String id, conversationId, senderId, body;
   final DateTime? createdAt;
@@ -19,7 +18,7 @@ class Message {
         createdAt: DateTime.tryParse('${m['created_at'] ?? ''}'),
       );
 
-  /// Columns for inserting. id and created_at are set by the database.
+  /// id and created_at are left out because the database fills them in.
   Map<String, dynamic> toMap() => {
         'conversation_id': conversationId,
         'sender_id': senderId,

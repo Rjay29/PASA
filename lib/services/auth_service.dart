@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Who is signed in. Prototype: no credential check, no server.
-/// feat/auth replaces this with Supabase Auth.
+/// Who is logged in. Fake for now: any email and password works.
 class AuthService extends ChangeNotifier {
   bool loggedIn = false;
   String name = 'Mark Reyes', course = 'BSIT', year = '3rd year', campus = 'Main campus';

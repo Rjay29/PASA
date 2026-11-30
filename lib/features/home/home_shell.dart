@@ -42,7 +42,7 @@ class _HomeShellState extends State<HomeShell> {
         listenable: Listenable.merge([authService, itemsService, chatService]),
         builder: (_, __) => IndexedStack(
           index: _index,
-          // Not const: const children are never rebuilt, so tabs would ignore service changes.
+          // Not const, so the tabs redraw when the data changes.
           children: [HomeTab(), SavedTab(), MessagesTab(), ProfileTab()],
         ),
       ),

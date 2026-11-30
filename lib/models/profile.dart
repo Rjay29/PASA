@@ -1,4 +1,3 @@
-/// A row of public.profiles.
 class Profile {
   final String id, email, fullName, course, yearLevel, campus;
   final String? avatarUrl;
@@ -26,7 +25,7 @@ class Profile {
         avatarUrl: m['avatar_url'] as String?,
       );
 
-  /// Columns a user may update on their own profile. id and email are managed by auth.
+  /// Only the fields users may change. id and email come from their login account.
   Map<String, dynamic> toMap() => {
         'full_name': fullName,
         'course': course,

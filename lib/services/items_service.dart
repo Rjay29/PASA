@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import '../data/seed_items.dart';
 import '../models/item.dart';
 
-/// Listings, saved items and the profile counters. Uses the in-memory fake data for now;
-/// feat/items moves it to Supabase.
+/// Listings, saved items and profile counts. Fake data for now;
+/// the items branch moves this to Supabase.
 class ItemsService extends ChangeNotifier {
   final List<Item> items = buildSeedItems();
 

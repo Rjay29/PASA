@@ -1,4 +1,4 @@
-/// A row of public.conversations: one chat per (item, buyer). The seller owns the item.
+/// One chat per item and buyer. The seller is always the item's owner.
 class Conversation {
   final String id, itemId, buyerId, sellerId;
   final String? meetup;
@@ -27,7 +27,7 @@ class Conversation {
         updatedAt: DateTime.tryParse('${m['updated_at'] ?? ''}'),
       );
 
-  /// Columns for inserting/updating. id and timestamps are set by the database.
+  /// id and dates are left out because the database fills them in.
   Map<String, dynamic> toMap() => {
         'item_id': itemId,
         'buyer_id': buyerId,
