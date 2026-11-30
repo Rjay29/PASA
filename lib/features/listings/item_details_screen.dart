@@ -79,7 +79,8 @@ class ItemDetailsScreen extends StatelessWidget {
                     ExcludeSemantics(
                       child: CircleAvatar(
                         backgroundColor: AppColors.marigold,
-                        child: Text(item.ownerName[0], style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.ink)),
+                        // Owners with no name yet would crash on [0], so show "?" instead.
+                        child: Text(item.ownerName.trim().isEmpty ? '?' : item.ownerName.trim()[0].toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.ink)),
                       ),
                     ),
                     const SizedBox(width: 12),
