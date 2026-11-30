@@ -50,6 +50,22 @@ class AuthService extends ChangeNotifier {
     loggedIn = true;
     profile = _profileFromAccount(user);
     notifyListeners();
+    _loadProfile(user.id);
+  }
+
+  /// The profiles table is the real source, since the seeded users and later
+  /// profile edits are only saved there.
+  Future<void> _loadProfile(String userId) async {
+    try {
+      final row = await Supabase.instance.client.from('profiles').select().eq('id', userId).maybeSingle();
+      // Skip if the user logged out or switched accounts while this was loading.
+      if (row == null || profile?.id != userId) return;
+      profile = Profile.fromMap(row);
+      notifyListeners();
+    } catch (e) {
+      // Offline: keep the details from the login account for now.
+      debugPrint('Could not load profile: $e');
+    }
   }
 
   /// Returns a message to show the user, or null when it worked.
