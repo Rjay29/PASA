@@ -19,7 +19,8 @@ class ItemsService extends ChangeNotifier {
   String? _loadedFor;
 
   SupabaseClient get _db => Supabase.instance.client;
-  String? get _userId => _db.auth.currentUser?.id;
+  // Supabase isn't started without env.json, and touching it then would crash.
+  String? get _userId => _useSupabase ? _db.auth.currentUser?.id : null;
 
   /// Call once after authService.useSupabase().
   void useSupabase() {
