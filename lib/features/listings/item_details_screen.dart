@@ -11,6 +11,13 @@ import '../messages/chat_screen.dart';
 void openItemDetails(BuildContext context, Item item) =>
     Navigator.push(context, MaterialPageRoute(builder: (_) => ItemDetailsScreen(item: item)));
 
+/// Used by every heart button, so a failed save always tells the user.
+Future<void> toggleSave(BuildContext context, Item item) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final error = await itemsService.toggleSave(item);
+  if (error != null) messenger.showSnackBar(SnackBar(content: Text(error)));
+}
+
 class ItemDetailsScreen extends StatelessWidget {
   final Item item;
   const ItemDetailsScreen({super.key, required this.item});
@@ -34,7 +41,7 @@ class ItemDetailsScreen extends StatelessWidget {
               IconButton(
                 tooltip: item.saved ? 'Remove from saved' : 'Save item',
                 icon: Icon(item.saved ? Icons.favorite : Icons.favorite_border, color: item.saved ? AppColors.danger : AppColors.ink),
-                onPressed: () => itemsService.toggleSave(item),
+                onPressed: () => toggleSave(context, item),
               ),
           ],
         ),

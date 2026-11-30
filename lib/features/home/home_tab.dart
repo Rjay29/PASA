@@ -146,7 +146,7 @@ class _HomeTabState extends State<HomeTab> {
                   itemBuilder: (ctx, i) => ItemCard(
                     item: items[i],
                     onTap: () => openItemDetails(ctx, items[i]),
-                    onToggleSave: () => itemsService.toggleSave(items[i]),
+                    onToggleSave: () => toggleSave(ctx, items[i]),
                   ),
                 ),
               ),

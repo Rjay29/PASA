@@ -52,15 +52,14 @@ class ItemsService extends ChangeNotifier {
     state = LoadState.loading;
     notifyListeners();
     try {
-      final rows = await _db
-          .from('items')
-          .select(_select)
-          .eq('status', 'active')
-          .order('created_at', ascending: false)
-          .limit(500);
+      final results = await Future.wait([
+        _db.from('items').select(_select).eq('status', 'active').order('created_at', ascending: false).limit(500),
+        _db.from('saved_items').select('item_id').eq('user_id', uid),
+      ]);
       // Skip if the user logged out or switched accounts while this was loading.
       if (_userId != uid) return true;
-      items = [for (final r in rows) Item.fromMap(r, currentUserId: uid)];
+      final saved = {for (final r in results[1]) r['item_id'] as String};
+      items = [for (final r in results[0]) Item.fromMap(r, currentUserId: uid, saved: saved.contains(r['id']))];
       state = LoadState.ready;
       notifyListeners();
       return true;
@@ -155,9 +154,28 @@ class ItemsService extends ChangeNotifier {
     }
   }
 
-  void toggleSave(Item i) {
+  /// Flips the heart right away so it feels instant, and flips it back if saving fails.
+  /// Returns a message to show, or null when it worked.
+  Future<String?> toggleSave(Item i) async {
     i.saved = !i.saved;
     notifyListeners();
+    final uid = _userId;
+    if (!_useSupabase || uid == null) return null;
+    try {
+      final table = _db.from('saved_items');
+      if (i.saved) {
+        // Ignore duplicates so a quick double tap doesn't fail.
+        await table.upsert({'user_id': uid, 'item_id': i.id}, ignoreDuplicates: true);
+      } else {
+        await table.delete().eq('user_id', uid).eq('item_id', i.id);
+      }
+      return null;
+    } catch (e) {
+      debugPrint('Saving item failed: $e');
+      i.saved = !i.saved;
+      notifyListeners();
+      return "Couldn't update your saved items. Check your internet and try again.";
+    }
   }
 
   void markItem(Item i, ItemStatus s) {
