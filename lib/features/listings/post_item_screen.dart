@@ -153,7 +153,7 @@ class _PostItemScreenState extends State<PostItemScreen> {
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
-                    value: _category,
+                    initialValue: _category,
                     decoration: const InputDecoration(labelText: 'Category'),
                     items: [for (final c in categories) DropdownMenuItem(value: c, child: Text(c))],
                     onChanged: (v) => setState(() => _category = v ?? _category),
@@ -166,7 +166,7 @@ class _PostItemScreenState extends State<PostItemScreen> {
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
-                    value: _year,
+                    initialValue: _year,
                     decoration: const InputDecoration(labelText: 'Year level'),
                     items: [for (final y in years) DropdownMenuItem(value: y, child: Text(y))],
                     onChanged: (v) => setState(() => _year = v ?? _year),
