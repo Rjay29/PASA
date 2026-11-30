@@ -14,6 +14,7 @@ class Item {
   /// What the owner wants in return. Only set for swaps.
   final String? swapFor;
   final bool mine;
+  final DateTime? createdAt;
   ItemStatus status;
   bool saved;
 
@@ -34,6 +35,7 @@ class Item {
     this.worth = 0,
     this.swapFor,
     this.mine = false,
+    this.createdAt,
     this.status = ItemStatus.active,
     this.saved = false,
   });
@@ -60,6 +62,7 @@ class Item {
       worth: _toDouble(m['estimated_value']),
       swapFor: m['swap_for'] as String?,
       mine: currentUserId != null && ownerId == currentUserId,
+      createdAt: DateTime.tryParse('${m['created_at'] ?? ''}'),
       status: ItemStatus.values.byName((m['status'] as String?) ?? 'active'),
       saved: saved,
     );

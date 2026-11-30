@@ -1,20 +1,87 @@
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/seed_items.dart';
 import '../models/item.dart';
+import 'auth_service.dart';
 
-/// Listings, saved items and profile counts. Fake data for now;
-/// the items branch moves this to Supabase.
+enum LoadState { loading, ready, failed }
+
+/// Listings, saved items and profile counts. Uses Supabase when env.json is
+/// given, otherwise the fake items so the app still runs offline and in tests.
 class ItemsService extends ChangeNotifier {
-  final List<Item> items = buildSeedItems();
+  // Fetch the owner with each item so cards can show who posted it.
+  static const _select = '*, owner:profiles(full_name, course, year_level, campus)';
 
-  List<Item> browse({String query = '', String? category, ListingType? type}) => items
-      .where((i) =>
-          !i.mine &&
-          i.status == ItemStatus.active &&
-          (category == null || i.category == category) &&
-          (type == null || i.type == type) &&
-          (query.isEmpty || i.title.toLowerCase().contains(query.toLowerCase())))
-      .toList();
+  List<Item> items = buildSeedItems();
+  LoadState state = LoadState.ready;
+  bool _useSupabase = false;
+  String? _loadedFor;
+
+  SupabaseClient get _db => Supabase.instance.client;
+  String? get _userId => _db.auth.currentUser?.id;
+
+  /// Call once after authService.useSupabase().
+  void useSupabase() {
+    _useSupabase = true;
+    items = [];
+    state = LoadState.loading;
+    // Reload when someone logs in, and clear the list when they log out.
+    authService.addListener(_onAuthChanged);
+    _onAuthChanged();
+  }
+
+  void _onAuthChanged() {
+    final uid = authService.loggedIn ? _userId : null;
+    if (uid == _loadedFor) return;
+    if (uid == null) {
+      _loadedFor = null;
+      items = [];
+      state = LoadState.loading;
+      notifyListeners();
+      return;
+    }
+    load();
+  }
+
+  /// Returns false when loading failed, so pull to refresh can say so.
+  Future<bool> load() async {
+    final uid = _userId;
+    if (!_useSupabase || uid == null) return true;
+    _loadedFor = uid;
+    state = LoadState.loading;
+    notifyListeners();
+    try {
+      final rows = await _db
+          .from('items')
+          .select(_select)
+          .eq('status', 'active')
+          .order('created_at', ascending: false)
+          .limit(500);
+      // Skip if the user logged out or switched accounts while this was loading.
+      if (_userId != uid) return true;
+      items = [for (final r in rows) Item.fromMap(r, currentUserId: uid)];
+      state = LoadState.ready;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('Could not load items: $e');
+      state = LoadState.failed;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  List<Item> browse({String query = '', String? category, ListingType? type}) {
+    final q = query.trim().toLowerCase();
+    return items
+        .where((i) =>
+            !i.mine &&
+            i.status == ItemStatus.active &&
+            (category == null || i.category == category) &&
+            (type == null || i.type == type) &&
+            (q.isEmpty || i.title.toLowerCase().contains(q) || i.description.toLowerCase().contains(q)))
+        .toList();
+  }
 
   List<Item> get savedItems => items.where((i) => i.saved && i.status == ItemStatus.active).toList();
   List<Item> myItems(ItemStatus s) => items.where((i) => i.mine && i.status == s).toList();

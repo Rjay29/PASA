@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'services/auth_service.dart';
+import 'services/items_service.dart';
 
 /// Supabase config comes from --dart-define-from-file=env.json (see env.example.json).
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
@@ -21,6 +22,7 @@ Future<void> main() async {
     await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
     supabaseEnabled = true;
     authService.useSupabase();
+    itemsService.useSupabase();
   }
 
   runApp(const PasaApp());
