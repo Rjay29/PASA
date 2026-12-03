@@ -87,7 +87,7 @@ class ItemsService extends ChangeNotifier {
 
   List<Item> browse({String query = '', String? category, ListingType? type, String? course, String? year}) {
     final q = query.trim().toLowerCase();
-    // Posted items store the course as typed, so "BSED" should match "BSEd".
+    // Older items may store the course in a different case, so "bsit" should match "BSIT".
     final c = course?.toLowerCase();
     return items
         .where((i) =>

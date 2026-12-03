@@ -19,11 +19,12 @@ class _PostItemScreenState extends State<PostItemScreen> {
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _description = TextEditingController();
-  final _course = TextEditingController(text: authService.course);
   final _value = TextEditingController();
   final _swapFor = TextEditingController();
   String _category = categories.first;
   String _year = years.first;
+  // Start with the user's own course when it's one of the choices.
+  String _course = courses.contains(authService.course) ? authService.course : courses.first;
   int _condition = 2;
   int _type = 0;
   Uint8List? _photo;
@@ -39,7 +40,6 @@ class _PostItemScreenState extends State<PostItemScreen> {
   void dispose() {
     _title.dispose();
     _description.dispose();
-    _course.dispose();
     _value.dispose();
     _swapFor.dispose();
     super.dispose();
@@ -97,7 +97,7 @@ class _PostItemScreenState extends State<PostItemScreen> {
       title: _title.text.trim(),
       description: _description.text.trim(),
       category: _category,
-      course: _course.text.trim().toUpperCase(),
+      course: _course,
       year: _year,
       condition: conditions[_condition],
       ownerName: authService.name,
@@ -159,10 +159,11 @@ class _PostItemScreenState extends State<PostItemScreen> {
                     onChanged: (v) => setState(() => _category = v ?? _category),
                   ),
                   const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _course,
+                  DropdownButtonFormField<String>(
+                    initialValue: _course,
                     decoration: const InputDecoration(labelText: 'Course this item is useful for'),
-                    validator: _required,
+                    items: [for (final c in courses) DropdownMenuItem(value: c, child: Text(c))],
+                    onChanged: (v) => setState(() => _course = v ?? _course),
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(

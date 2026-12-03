@@ -5,9 +5,9 @@ const meetSpots = ['Library entrance', 'Main gate', 'Canteen', 'Student lounge']
 
 const simulateReplies = true;
 
-// TODO(pasa): Placeholder list. Replace with the school's real course list.
-// Used by the sign-up dropdown; stored as plain text in profiles.course.
-const courses = ['BSIT', 'BSCS', 'BSIS', 'BSCE', 'BSEd', 'BSBA', 'Other'];
+// Only these two for now. Used by the sign-up, post item and home dropdowns;
+// stored as plain text in profiles.course and items.course.
+const courses = ['BSCS', 'BSIT'];
 
 // TODO(pasa): Placeholder list. Replace with the school's real campus list.
 // Used by the sign-up dropdown; stored as plain text in profiles.campus.
