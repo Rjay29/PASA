@@ -196,8 +196,10 @@ class _ActionsState extends State<_Actions> {
         return Row(
           children: [
             Expanded(child: Text('Passed on: ${item.status.label}', style: Theme.of(context).textTheme.titleMedium)),
-            // In case it was marked by mistake.
-            OutlinedButton(onPressed: () => _setStatus(ItemStatus.active), child: const Text('Move back to active')),
+            // In case it was marked by mistake. Expanded because the theme makes buttons full width.
+            Expanded(
+              child: OutlinedButton(onPressed: () => _setStatus(ItemStatus.active), child: const Text('Move back to active')),
+            ),
           ],
         );
       }
