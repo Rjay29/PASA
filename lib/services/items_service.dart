@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -15,6 +16,8 @@ class ItemsService extends ChangeNotifier {
 
   List<Item> items = buildSeedItems();
   LoadState state = LoadState.ready;
+  /// Why the last load failed, worded for the user.
+  String loadError = '';
   bool _useSupabase = false;
   String? _loadedFor;
 
@@ -72,7 +75,10 @@ class ItemsService extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      debugPrint('Could not load items: $e');
+      _log('Loading items', e);
+      loadError = isNetworkError(e)
+          ? "Couldn't load items. Check your internet and try again."
+          : 'Something went wrong loading items. Please try again.';
       state = LoadState.failed;
       notifyListeners();
       return false;
@@ -133,8 +139,10 @@ class ItemsService extends ChangeNotifier {
               fileOptions: FileOptions(contentType: (photoName ?? '').toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg'),
             );
       } catch (e) {
-        debugPrint('Photo upload failed: $e');
-        return "Couldn't upload the photo. Check your internet and try again.";
+        _log('Uploading photo', e);
+        return isNetworkError(e)
+            ? "Couldn't upload the photo. Check your internet and try again."
+            : 'Something went wrong uploading the photo. Please try again.';
       }
     }
     try {
@@ -147,9 +155,11 @@ class ItemsService extends ChangeNotifier {
       notifyListeners();
       return null;
     } catch (e) {
-      debugPrint('Posting item failed: $e');
+      _log('Posting item', e);
       if (path != null) await _removePhoto(path);
-      return "Couldn't post the item. Please try again.";
+      return isNetworkError(e)
+          ? "Couldn't post the item. Check your internet and try again."
+          : 'Something went wrong posting the item. Please try again.';
     }
   }
 
@@ -158,7 +168,7 @@ class ItemsService extends ChangeNotifier {
       await _db.storage.from('item-photos').remove([path]);
     } catch (e) {
       // Not fatal: no item points to this photo, so nobody will see it.
-      debugPrint('Could not remove photo $path: $e');
+      _log('Removing photo $path', e);
     }
   }
 
@@ -179,10 +189,10 @@ class ItemsService extends ChangeNotifier {
       }
       return null;
     } catch (e) {
-      debugPrint('Saving item failed: $e');
+      _log('Saving item', e);
       i.saved = !i.saved;
       notifyListeners();
-      return "Couldn't update your saved items. Check your internet and try again.";
+      return _say(e, 'update your saved items');
     }
   }
 
@@ -192,8 +202,8 @@ class ItemsService extends ChangeNotifier {
       try {
         await _db.from('items').update({'status': s.name}).eq('id', i.id);
       } catch (e) {
-        debugPrint('Updating item failed: $e');
-        return "Couldn't update the item. Check your internet and try again.";
+        _log('Updating item', e);
+        return _say(e, 'update the item');
       }
     }
     i.status = s;
@@ -207,8 +217,8 @@ class ItemsService extends ChangeNotifier {
       try {
         await _db.from('items').delete().eq('id', i.id);
       } catch (e) {
-        debugPrint('Deleting item failed: $e');
-        return "Couldn't delete the item. Check your internet and try again.";
+        _log('Deleting item', e);
+        return _say(e, 'delete the item');
       }
       // The item goes first, so it disappears for everyone even if the photo can't be removed.
       final path = i.photoUrl;
@@ -218,6 +228,34 @@ class ItemsService extends ChangeNotifier {
     notifyListeners();
     return null;
   }
+}
+
+/// True when the request never reached Supabase, like no internet or a timeout.
+/// Errors that Supabase itself sends back (bad data, permissions) are not network errors.
+bool isNetworkError(Object e) {
+  if (e is TimeoutException || e is AuthRetryableFetchException) return true;
+  if (e is PostgrestException || e is StorageException || e is AuthException) return false;
+  final text = e.toString();
+  return text.contains('SocketException') ||
+      text.contains('ClientException') ||
+      text.contains('Failed host lookup') ||
+      text.contains('Connection');
+}
+
+String _say(Object e, String what) => isNetworkError(e)
+    ? "Couldn't $what. Check your internet and try again."
+    : "Couldn't $what. Something went wrong, please try again.";
+
+/// Logs everything Supabase says, so the real cause shows in the flutter run output.
+void _log(String what, Object e) {
+  final details = switch (e) {
+    PostgrestException(:final message, :final code, :final details, :final hint) =>
+      'PostgrestException message=$message code=$code details=$details hint=$hint',
+    StorageException(:final message, :final statusCode, :final error) =>
+      'StorageException message=$message status=$statusCode error=$error',
+    _ => '${e.runtimeType}: $e',
+  };
+  debugPrint('$what failed: $details');
 }
 
 /// A random id in the same format the database uses (UUID v4).

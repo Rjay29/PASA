@@ -41,7 +41,7 @@ class _HomeTabState extends State<HomeTab> {
   Future<void> _refresh() async {
     final ok = await itemsService.load();
     if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Couldn't refresh. Check your internet and try again.")));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(itemsService.loadError)));
     }
   }
 
@@ -166,7 +166,7 @@ class _HomeTabState extends State<HomeTab> {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const EmptyState(Icons.cloud_off, "Couldn't load items. Check your internet and try again."),
+          EmptyState(Icons.cloud_off, itemsService.loadError),
           FilledButton(onPressed: itemsService.load, child: const Text('Retry')),
         ],
       );
