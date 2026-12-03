@@ -12,7 +12,9 @@ enum LoadState { loading, ready, failed }
 /// given, otherwise the fake items so the app still runs offline and in tests.
 class ItemsService extends ChangeNotifier {
   // Fetch the owner with each item so cards can show who posted it.
-  static const _select = '*, owner:profiles(full_name, course, year_level, campus)';
+  // Name the owner_id link: saved_items also joins items to profiles, and
+  // without it Supabase can't tell which one we mean and refuses (PGRST201).
+  static const _select = '*, owner:profiles!items_owner_id_fkey(full_name, course, year_level, campus)';
 
   List<Item> items = buildSeedItems();
   LoadState state = LoadState.ready;

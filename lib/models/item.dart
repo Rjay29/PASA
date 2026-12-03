@@ -41,7 +41,7 @@ class Item {
   });
 
   /// The query must also fetch the owner, or ownerName and ownerInfo stay empty:
-  /// `select('*, owner:profiles(full_name, course, year_level, campus)')`.
+  /// `select('*, owner:profiles!items_owner_id_fkey(full_name, course, year_level, campus)')`.
   factory Item.fromMap(Map<String, dynamic> m, {String? currentUserId, bool saved = false}) {
     final owner = m['owner'] as Map<String, dynamic>?;
     final ownerId = m['owner_id'] as String?;
