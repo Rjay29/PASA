@@ -23,8 +23,7 @@ class _PostItemScreenState extends State<PostItemScreen> {
   final _swapFor = TextEditingController();
   String _category = categories.first;
   String _year = years.first;
-  // Start with the user's own course when it's one of the choices.
-  String _course = courses.contains(authService.course) ? authService.course : courses.first;
+  String _course = allCourses;
   int _condition = 2;
   int _type = 0;
   Uint8List? _photo;
@@ -162,7 +161,7 @@ class _PostItemScreenState extends State<PostItemScreen> {
                   DropdownButtonFormField<String>(
                     initialValue: _course,
                     decoration: const InputDecoration(labelText: 'Course this item is useful for'),
-                    items: [for (final c in courses) DropdownMenuItem(value: c, child: Text(c))],
+                    items: [for (final c in itemCourses) DropdownMenuItem(value: c, child: Text(c))],
                     onChanged: (v) => setState(() => _course = v ?? _course),
                   ),
                   const SizedBox(height: 14),

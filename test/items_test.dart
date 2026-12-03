@@ -7,7 +7,25 @@ void main() {
   test('browse filters by course, ignoring upper and lower case', () {
     final found = ItemsService().browse(course: 'bsit');
     expect(found, isNotEmpty);
-    expect(found.every((i) => i.course == 'BSIT'), isTrue);
+    expect(found.every((i) => i.course == 'BSIT' || i.course == 'All courses'), isTrue);
+  });
+
+  test('items for all courses show under any course filter', () async {
+    final service = ItemsService();
+    await service.postItem(Item(
+      id: 'all',
+      title: 'Ballpen set',
+      description: '',
+      category: 'Others',
+      course: 'All courses',
+      year: '1st year',
+      condition: 'New',
+      ownerName: 'Me',
+      ownerInfo: '',
+      type: ListingType.free,
+    ));
+    expect(service.browse(course: 'BSCS').map((i) => i.id), contains('all'));
+    expect(service.browse(course: 'Other').map((i) => i.id), contains('all'));
   });
 
   test('browse filters by year level', () {

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../core/constants/app_constants.dart';
 import '../data/seed_items.dart';
 import '../models/item.dart';
 import 'auth_service.dart';
@@ -96,7 +97,8 @@ class ItemsService extends ChangeNotifier {
             i.status == ItemStatus.active &&
             (category == null || i.category == category) &&
             (type == null || i.type == type) &&
-            (c == null || i.course.toLowerCase() == c) &&
+            // Items for all courses show under every course.
+            (c == null || i.course.toLowerCase() == c || i.course == allCourses) &&
             (year == null || i.year == year) &&
             (q.isEmpty || i.title.toLowerCase().contains(q) || i.description.toLowerCase().contains(q)))
         .toList();

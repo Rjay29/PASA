@@ -29,7 +29,8 @@ class _HomeTabState extends State<HomeTab> {
   static const _chipPadding = EdgeInsets.symmetric(horizontal: 16);
 
   /// Items from the user's own course and year level are listed first.
-  int _relevance(Item i) => (i.course == authService.course ? 2 : 0) + (i.year == authService.year ? 1 : 0);
+  int _relevance(Item i) =>
+      (i.course == authService.course || i.course == allCourses ? 2 : 0) + (i.year == authService.year ? 1 : 0);
 
   int _byRelevanceThenNewest(Item a, Item b) {
     final byRelevance = _relevance(b) - _relevance(a);
