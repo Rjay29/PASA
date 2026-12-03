@@ -117,8 +117,10 @@ class ItemsService extends ChangeNotifier {
   List<Item> get savedItems => items.where((i) => i.saved && i.status == ItemStatus.active).toList();
   List<Item> myItems(ItemStatus s) => items.where((i) => i.mine && i.status == s).toList();
   int get passedOnCount => items.where((i) => i.mine && i.status != ItemStatus.active).length;
-  double get estimatedValueKept =>
-      items.where((i) => i.mine && i.status != ItemStatus.active).fold(0.0, (sum, i) => sum + i.worth);
+  // Uses the estimated value, or the price when no estimated value was given.
+  double get estimatedValueKept => items
+      .where((i) => i.mine && i.status != ItemStatus.active)
+      .fold(0.0, (sum, i) => sum + (i.worth > 0 ? i.worth : i.price));
 
   /// Saves a new item, with an optional photo. Returns a message to show, or null when it worked.
   /// The photo goes up first, so a failure never leaves an item pointing at a missing photo.

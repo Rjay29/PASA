@@ -56,7 +56,8 @@ class _ProfileTabState extends State<ProfileTab> {
             ],
           ),
           const SizedBox(height: 16),
-          const _ImpactCard(),
+          // Not const: a const card never redraws, so the counts stayed stuck.
+          _ImpactCard(),
           const SizedBox(height: 20),
           Semantics(header: true, child: Text('My listings', style: text.titleMedium)),
           const SizedBox(height: 8),
