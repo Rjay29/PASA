@@ -193,7 +193,13 @@ class _ActionsState extends State<_Actions> {
     if (_busy) return const Center(heightFactor: 1.5, child: CircularProgressIndicator());
     if (item.mine) {
       if (item.status != ItemStatus.active) {
-        return Text('Passed on: ${item.status.label}', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium);
+        return Row(
+          children: [
+            Expanded(child: Text('Passed on: ${item.status.label}', style: Theme.of(context).textTheme.titleMedium)),
+            // In case it was marked by mistake.
+            OutlinedButton(onPressed: () => _setStatus(ItemStatus.active), child: const Text('Move back to active')),
+          ],
+        );
       }
       return Row(
         children: [

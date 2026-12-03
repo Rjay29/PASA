@@ -116,6 +116,8 @@ class ItemsService extends ChangeNotifier {
 
   List<Item> get savedItems => items.where((i) => i.saved && i.status == ItemStatus.active).toList();
   List<Item> myItems(ItemStatus s) => items.where((i) => i.mine && i.status == s).toList();
+  /// My items that were given away, swapped or sold.
+  List<Item> get passedOnItems => items.where((i) => i.mine && i.status != ItemStatus.active).toList();
   int get passedOnCount => items.where((i) => i.mine && i.status != ItemStatus.active).length;
   // Uses the estimated value, or the price when no estimated value was given.
   double get estimatedValueKept => items
