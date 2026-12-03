@@ -21,8 +21,8 @@ void main() {
     expect(found.map((i) => i.title), ['Engineering drafting set']);
   });
 
-  test("browse leaves out the user's own items", () {
-    expect(ItemsService().browse().any((i) => i.mine), isFalse);
+  test("browse includes the user's own active items", () {
+    expect(ItemsService().browse().any((i) => i.mine), isTrue);
   });
 
   test('price label shows pesos or Free', () {

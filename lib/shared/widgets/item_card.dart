@@ -124,19 +124,35 @@ class ItemCard extends StatelessWidget {
           ),
         ),
         Positioned(left: 16, top: 16, child: IgnorePointer(child: ExcludeSemantics(child: TypeTag(item)))),
-        Positioned(
-          right: 8,
-          top: 8,
-          child: IconButton(
-            tooltip: item.saved ? 'Remove ${item.title} from saved' : 'Save ${item.title}',
-            style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.85)),
-            onPressed: onToggleSave,
-            icon: Icon(
-              item.saved ? Icons.favorite : Icons.favorite_border,
-              color: item.saved ? AppColors.danger : AppColors.ink,
+        // You can't save your own item, so show whose it is instead of a heart.
+        if (item.mine)
+          Positioned(
+            right: 16,
+            top: 16,
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                  child: const Text('Your item', style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800, fontSize: 12)),
+                ),
+              ),
+            ),
+          )
+        else
+          Positioned(
+            right: 8,
+            top: 8,
+            child: IconButton(
+              tooltip: item.saved ? 'Remove ${item.title} from saved' : 'Save ${item.title}',
+              style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.85)),
+              onPressed: onToggleSave,
+              icon: Icon(
+                item.saved ? Icons.favorite : Icons.favorite_border,
+                color: item.saved ? AppColors.danger : AppColors.ink,
+              ),
             ),
           ),
-        ),
       ],
     );
   }

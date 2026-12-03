@@ -93,7 +93,6 @@ class ItemsService extends ChangeNotifier {
     final c = course?.toLowerCase();
     return items
         .where((i) =>
-            !i.mine &&
             i.status == ItemStatus.active &&
             (category == null || i.category == category) &&
             (type == null || i.type == type) &&

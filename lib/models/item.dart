@@ -106,6 +106,6 @@ class Item {
       ListingType.swap => 'for swap',
       ListingType.sell => 'for sale, ${price.toStringAsFixed(0)} pesos',
     };
-    return '$title, $offer, $condition condition, $course $year';
+    return '${mine ? 'Your item: ' : ''}$title, $offer, $condition condition, $course $year';
   }
 }
