@@ -22,12 +22,6 @@ class ItemDetailsScreen extends StatelessWidget {
   final Item item;
   const ItemDetailsScreen({super.key, required this.item});
 
-  ItemStatus get _completedStatus => switch (item.type) {
-        ListingType.free => ItemStatus.given,
-        ListingType.swap => ItemStatus.swapped,
-        ListingType.sell => ItemStatus.sold,
-      };
-
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -105,7 +99,7 @@ class ItemDetailsScreen extends StatelessWidget {
         bottomNavigationBar: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: _Actions(item: item, completedStatus: _completedStatus),
+            child: _Actions(item: item),
           ),
         ),
       ),
@@ -115,8 +109,7 @@ class ItemDetailsScreen extends StatelessWidget {
 
 class _Actions extends StatefulWidget {
   final Item item;
-  final ItemStatus completedStatus;
-  const _Actions({required this.item, required this.completedStatus});
+  const _Actions({required this.item});
 
   @override
   State<_Actions> createState() => _ActionsState();
@@ -126,11 +119,44 @@ class _ActionsState extends State<_Actions> {
   bool _busy = false;
 
   Item get item => widget.item;
-  ItemStatus get completedStatus => widget.completedStatus;
 
-  Future<void> _mark() async {
+  /// Asks how the item was passed on, starting with the choice that matches its type.
+  Future<void> _markPassedOn() async {
+    var picked = switch (item.type) {
+      ListingType.free => ItemStatus.given,
+      ListingType.swap => ItemStatus.swapped,
+      ListingType.sell => ItemStatus.sold,
+    };
+    final status = await showDialog<ItemStatus>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('How was it passed on?'),
+          content: RadioGroup<ItemStatus>(
+            groupValue: picked,
+            onChanged: (v) => setDialogState(() => picked = v ?? picked),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final s in [ItemStatus.given, ItemStatus.swapped, ItemStatus.sold])
+                  RadioListTile<ItemStatus>(value: s, title: Text(s.label), contentPadding: EdgeInsets.zero),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, picked), child: const Text('Mark as passed on')),
+          ],
+        ),
+      ),
+    );
+    if (status == null || !mounted) return;
+    await _setStatus(status);
+  }
+
+  Future<void> _setStatus(ItemStatus status) async {
     setState(() => _busy = true);
-    final error = await itemsService.markItem(item, completedStatus);
+    final error = await itemsService.markItem(item, status);
     if (!mounted) return;
     setState(() => _busy = false);
     if (error != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
@@ -167,7 +193,7 @@ class _ActionsState extends State<_Actions> {
     if (_busy) return const Center(heightFactor: 1.5, child: CircularProgressIndicator());
     if (item.mine) {
       if (item.status != ItemStatus.active) {
-        return Text('Marked as ${item.status.name}', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium);
+        return Text('Passed on: ${item.status.label}', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium);
       }
       return Row(
         children: [
@@ -178,8 +204,8 @@ class _ActionsState extends State<_Actions> {
           Expanded(
             flex: 2,
             child: FilledButton(
-              onPressed: _mark,
-              child: Text('Mark as ${completedStatus.name}'),
+              onPressed: _markPassedOn,
+              child: const Text('Mark as passed on'),
             ),
           ),
         ],

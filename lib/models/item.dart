@@ -1,6 +1,15 @@
 enum ListingType { sell, swap, free }
 
-enum ItemStatus { active, given, swapped, sold }
+enum ItemStatus {
+  active('Active'),
+  given('Given away'),
+  swapped('Swapped'),
+  sold('Sold');
+
+  /// How it reads in the app, like "Given away".
+  final String label;
+  const ItemStatus(this.label);
+}
 
 class Item {
   final String id, title, description, category, course, year, condition;
