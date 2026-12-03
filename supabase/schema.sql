@@ -92,7 +92,8 @@ create table if not exists public.items (
   owner_id         uuid not null references public.profiles (id) on delete cascade,
   title            text not null check (char_length(trim(title)) between 1 and 120),
   description      text not null default '' check (char_length(description) <= 2000),
-  category         text not null,
+  category         text not null
+                   check (category in ('Textbooks', 'Uniforms', 'Lab gowns', 'Calculators', 'Drafting tools', 'Others')),
   course           text not null,
   year_level       text not null,
   condition        text not null check (condition in ('New', 'Like new', 'Good', 'Fair')),
