@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/item.dart';
@@ -17,13 +19,16 @@ class _PostItemScreenState extends State<PostItemScreen> {
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _description = TextEditingController();
-  final _course = TextEditingController(text: authService.course);
   final _value = TextEditingController();
   final _swapFor = TextEditingController();
   String _category = categories.first;
   String _year = years.first;
+  String _course = allCourses;
   int _condition = 2;
   int _type = 0;
+  Uint8List? _photo;
+  String? _photoName;
+  bool _busy = false;
 
   static const _types = [ListingType.sell, ListingType.swap, ListingType.free];
 
@@ -34,7 +39,6 @@ class _PostItemScreenState extends State<PostItemScreen> {
   void dispose() {
     _title.dispose();
     _description.dispose();
-    _course.dispose();
     _value.dispose();
     _swapFor.dispose();
     super.dispose();
@@ -42,15 +46,57 @@ class _PostItemScreenState extends State<PostItemScreen> {
 
   String? _required(String? v) => (v == null || v.trim().isEmpty) ? 'Required' : null;
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+  void _say(String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+
+  Future<void> _pickPhoto() async {
+    if (!authService.usesSupabase) return _say('Photos need Supabase. Run the app with env.json.');
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take photo'),
+              onTap: () => Navigator.pop(ctx, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+    try {
+      // Shrink on the phone first: uploads are faster and stay well under the 5 MB limit.
+      final file = await ImagePicker().pickImage(source: source, maxWidth: 1280, imageQuality: 80);
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _photo = bytes;
+        _photoName = file.name;
+      });
+    } catch (e) {
+      debugPrint('Photo picker failed: $e');
+      if (mounted) _say("Couldn't open the camera or gallery.");
+    }
+  }
+
+  Future<void> _submit() async {
+    if (_busy || !_formKey.currentState!.validate()) return;
+    setState(() => _busy = true);
     final value = double.tryParse(_value.text.trim()) ?? 0;
-    itemsService.addItem(Item(
+    final error = await itemsService.postItem(Item(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       title: _title.text.trim(),
       description: _description.text.trim(),
       category: _category,
-      course: _course.text.trim().toUpperCase(),
+      course: _course,
       year: _year,
       condition: conditions[_condition],
       ownerName: authService.name,
@@ -60,9 +106,14 @@ class _PostItemScreenState extends State<PostItemScreen> {
       worth: value,
       swapFor: _swapping && _swapFor.text.trim().isNotEmpty ? _swapFor.text.trim() : null,
       mine: true,
-    ));
+    ), photo: _photo, photoName: _photoName);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (error != null) return _say(error);
+    // Grab the messenger first: after pop this screen's context is gone.
+    final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Posted. Find it under Profile, Active.')));
+    messenger.showSnackBar(const SnackBar(content: Text('Posted. Find it under Profile, Active.')));
   }
 
   @override
@@ -81,7 +132,11 @@ class _PostItemScreenState extends State<PostItemScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _PhotoPlaceholder(),
+                  _PhotoBox(
+                    photo: _photo,
+                    onPick: _busy ? null : _pickPhoto,
+                    onRemove: _busy ? null : () => setState(() => _photo = _photoName = null),
+                  ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _title,
@@ -97,20 +152,21 @@ class _PostItemScreenState extends State<PostItemScreen> {
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
-                    value: _category,
+                    initialValue: _category,
                     decoration: const InputDecoration(labelText: 'Category'),
                     items: [for (final c in categories) DropdownMenuItem(value: c, child: Text(c))],
                     onChanged: (v) => setState(() => _category = v ?? _category),
                   ),
                   const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _course,
+                  DropdownButtonFormField<String>(
+                    initialValue: _course,
                     decoration: const InputDecoration(labelText: 'Course this item is useful for'),
-                    validator: _required,
+                    items: [for (final c in itemCourses) DropdownMenuItem(value: c, child: Text(c))],
+                    onChanged: (v) => setState(() => _course = v ?? _course),
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
-                    value: _year,
+                    initialValue: _year,
                     decoration: const InputDecoration(labelText: 'Year level'),
                     items: [for (final y in years) DropdownMenuItem(value: y, child: Text(y))],
                     onChanged: (v) => setState(() => _year = v ?? _year),
@@ -150,7 +206,12 @@ class _PostItemScreenState extends State<PostItemScreen> {
                     validator: (v) => (_selling && double.tryParse(v ?? '') == null) ? 'Enter a price' : null,
                   ),
                   const SizedBox(height: 24),
-                  FilledButton(onPressed: _submit, child: const Text('Post item')),
+                  FilledButton(
+                    onPressed: _busy ? null : _submit,
+                    child: _busy
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Text('Post item'),
+                  ),
                 ],
               ),
             ),
@@ -161,21 +222,46 @@ class _PostItemScreenState extends State<PostItemScreen> {
   }
 }
 
-/// Placeholder until photo upload is built.
-class _PhotoPlaceholder extends StatelessWidget {
-  const _PhotoPlaceholder();
+/// Empty box to add a photo, or a preview with a remove button.
+class _PhotoBox extends StatelessWidget {
+  final Uint8List? photo;
+  final VoidCallback? onPick, onRemove;
+  const _PhotoBox({required this.photo, required this.onPick, required this.onRemove});
 
   @override
   Widget build(BuildContext context) {
+    final picked = photo;
+    if (picked != null) {
+      return Stack(
+        children: [
+          Semantics(
+            button: true,
+            label: 'Item photo. Tap to change it.',
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: onPick,
+              borderRadius: BorderRadius.circular(16),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.memory(picked, height: 200, width: double.infinity, fit: BoxFit.cover),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 8,
+            top: 8,
+            child: IconButton.filledTonal(tooltip: 'Remove photo', onPressed: onRemove, icon: const Icon(Icons.close)),
+          ),
+        ],
+      );
+    }
     return Semantics(
       button: true,
-      label: 'Add photo. Not available in this prototype yet.',
+      label: 'Add a photo, optional',
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Photo upload is not implemented yet.')),
-        ),
+        onTap: onPick,
         child: Container(
           height: 110,
           decoration: BoxDecoration(
@@ -188,7 +274,7 @@ class _PhotoPlaceholder extends StatelessWidget {
             children: [
               Icon(Icons.add_a_photo_outlined, color: AppColors.teal),
               SizedBox(height: 4),
-              Text('Photos (coming with the backend)', style: TextStyle(fontSize: 12, color: AppColors.inkMuted)),
+              Text('Add a photo (optional)', style: TextStyle(fontSize: 12, color: AppColors.inkMuted)),
             ],
           ),
         ),

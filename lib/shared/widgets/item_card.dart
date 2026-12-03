@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/category_style.dart';
 import '../../models/item.dart';
+import '../../services/items_service.dart';
 import 'type_tag.dart';
 
 SliverGridDelegate itemGridDelegate(BuildContext context) {
@@ -41,6 +42,38 @@ class _ItemGridDelegate extends SliverGridDelegateWithMaxCrossAxisExtent {
   }
 }
 
+/// The item's photo, or its category icon when it has none or the photo can't load.
+class ItemPhoto extends StatelessWidget {
+  final Item item;
+  final double height, radius, iconSize;
+  const ItemPhoto(this.item, {super.key, required this.height, required this.radius, required this.iconSize});
+
+  @override
+  Widget build(BuildContext context) {
+    final link = itemsService.photoLink(item);
+    final icon = Container(
+      height: height,
+      color: categoryTint(item.category),
+      child: Center(child: Icon(categoryIcon(item.category), size: iconSize, color: AppColors.teal)),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: link == null
+          ? icon
+          : Image.network(
+              link,
+              height: height,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              // Ask for a smaller copy in memory; the full size isn't needed on a card.
+              cacheHeight: (height * MediaQuery.devicePixelRatioOf(context)).round(),
+              loadingBuilder: (_, child, progress) => progress == null ? child : Container(height: height, color: categoryTint(item.category)),
+              errorBuilder: (_, __, ___) => icon,
+            ),
+    );
+  }
+}
+
 class ItemCard extends StatelessWidget {
   final Item item;
   final VoidCallback onTap;
@@ -66,11 +99,9 @@ class ItemCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    height: 136,
-                    margin: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(color: categoryTint(item.category), borderRadius: BorderRadius.circular(14)),
-                    child: Center(child: Icon(categoryIcon(item.category), size: 48, color: AppColors.teal)),
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: ItemPhoto(item, height: 136, radius: 14, iconSize: 48),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -93,19 +124,35 @@ class ItemCard extends StatelessWidget {
           ),
         ),
         Positioned(left: 16, top: 16, child: IgnorePointer(child: ExcludeSemantics(child: TypeTag(item)))),
-        Positioned(
-          right: 8,
-          top: 8,
-          child: IconButton(
-            tooltip: item.saved ? 'Remove ${item.title} from saved' : 'Save ${item.title}',
-            style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.85)),
-            onPressed: onToggleSave,
-            icon: Icon(
-              item.saved ? Icons.favorite : Icons.favorite_border,
-              color: item.saved ? AppColors.danger : AppColors.ink,
+        // You can't save your own item, so show whose it is instead of a heart.
+        if (item.mine)
+          Positioned(
+            right: 16,
+            top: 16,
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                  child: const Text('Your item', style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800, fontSize: 12)),
+                ),
+              ),
+            ),
+          )
+        else
+          Positioned(
+            right: 8,
+            top: 8,
+            child: IconButton(
+              tooltip: item.saved ? 'Remove ${item.title} from saved' : 'Save ${item.title}',
+              style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.85)),
+              onPressed: onToggleSave,
+              icon: Icon(
+                item.saved ? Icons.favorite : Icons.favorite_border,
+                color: item.saved ? AppColors.danger : AppColors.ink,
+              ),
             ),
           ),
-        ),
       ],
     );
   }

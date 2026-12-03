@@ -13,28 +13,31 @@ class SavedTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = itemsService.savedItems;
     return ContentWidth(
-      child: CustomScrollView(
-        slivers: [
-          const SliverToBoxAdapter(child: PageHeader(title: 'Saved', subtitle: 'Items you want to come back to')),
-          if (items.isEmpty)
-            const SliverFillRemaining(
-              hasScrollBody: false,
-              child: EmptyState(Icons.favorite_border, 'Tap the heart on an item to keep it here.'),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
-              sliver: SliverGrid.builder(
-                gridDelegate: itemGridDelegate(context),
-                itemCount: items.length,
-                itemBuilder: (ctx, i) => ItemCard(
-                  item: items[i],
-                  onTap: () => openItemDetails(ctx, items[i]),
-                  onToggleSave: () => itemsService.toggleSave(items[i]),
+      child: RefreshIndicator(
+        onRefresh: itemsService.load,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            const SliverToBoxAdapter(
+              child: PageHeader(title: 'Saved', subtitle: 'Items you want to come back to'),
+            ),
+            if (items.isEmpty)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: EmptyState(Icons.favorite_border, 'Tap the heart on an item to keep it here.'),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
+                sliver: SliverGrid.builder(
+                  gridDelegate: itemGridDelegate(context),
+                  itemCount: items.length,
+                  itemBuilder: (ctx, i) =>
+                      ItemCard(item: items[i], onTap: () => openItemDetails(ctx, items[i]), onToggleSave: () => toggleSave(ctx, items[i])),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

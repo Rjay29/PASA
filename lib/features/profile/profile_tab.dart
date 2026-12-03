@@ -17,12 +17,22 @@ class ProfileTab extends StatefulWidget {
 }
 
 class _ProfileTabState extends State<ProfileTab> {
-  int _statusIndex = 0;
+  int _tab = 0;
+
+  Future<void> _moveBack(Item item) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final error = await itemsService.markItem(item, ItemStatus.active);
+    messenger.showSnackBar(SnackBar(content: Text(error ?? 'Moved back to active.')));
+  }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final listings = itemsService.myItems(ItemStatus.values[_statusIndex]);
+    final scheme = Theme.of(context).colorScheme;
+    // White cards suit the cream light theme but glare in dark mode, so use the theme's colours there.
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final passedOn = _tab == 1;
+    final listings = passedOn ? itemsService.passedOnItems : itemsService.myItems(ItemStatus.active);
     final words = authService.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     final initials = words.isEmpty ? '?' : words.map((w) => w[0]).take(2).join().toUpperCase();
 
@@ -53,26 +63,36 @@ class _ProfileTabState extends State<ProfileTab> {
             ],
           ),
           const SizedBox(height: 16),
-          const _ImpactCard(),
+          // Not const: a const card never redraws, so the counts stayed stuck.
+          _ImpactCard(),
           const SizedBox(height: 20),
           Semantics(header: true, child: Text('My listings', style: text.titleMedium)),
           const SizedBox(height: 8),
           ChoiceChipRow(
-            labels: const ['Active', 'Given', 'Swapped', 'Sold'],
-            selected: _statusIndex,
-            onSelected: (i) => setState(() => _statusIndex = i),
+            labels: const ['Active', 'Passed on'],
+            selected: _tab,
+            onSelected: (i) => setState(() => _tab = i),
           ),
           const SizedBox(height: 8),
           if (listings.isEmpty) const SizedBox(height: 180, child: EmptyState(Icons.inventory_2_outlined, 'Nothing here yet.')),
           for (final item in listings)
             Card(
-              color: Colors.white,
+              color: dark ? scheme.surfaceContainerHighest : Colors.white,
               elevation: 0,
               child: ListTile(
                 leading: CircleAvatar(backgroundColor: categoryTint(item.category), child: Icon(categoryIcon(item.category), color: AppColors.teal)),
-                title: Text(item.title, style: text.titleMedium?.copyWith(color: AppColors.ink)),
-                subtitle: Text(item.condition, style: text.bodySmall?.copyWith(color: AppColors.inkMuted)),
-                trailing: TypeTag(item),
+                title: Text(item.title, style: text.titleMedium?.copyWith(color: dark ? scheme.onSurface : AppColors.ink)),
+                // Passed-on items say how, like "Sold".
+                subtitle: Text(
+                  passedOn ? '${item.status.label} · ${item.condition}' : item.condition,
+                  style: text.bodySmall?.copyWith(color: dark ? scheme.onSurfaceVariant : AppColors.inkMuted),
+                ),
+                trailing: passedOn
+                    ? PopupMenuButton<void>(
+                        tooltip: 'More options for ${item.title}',
+                        itemBuilder: (_) => [PopupMenuItem(onTap: () => _moveBack(item), child: const Text('Move back to active'))],
+                      )
+                    : TypeTag(item),
                 onTap: () => openItemDetails(context, item),
               ),
             ),

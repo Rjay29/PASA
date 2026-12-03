@@ -1,6 +1,15 @@
 enum ListingType { sell, swap, free }
 
-enum ItemStatus { active, given, swapped, sold }
+enum ItemStatus {
+  active('Active'),
+  given('Given away'),
+  swapped('Swapped'),
+  sold('Sold');
+
+  /// How it reads in the app, like "Given away".
+  final String label;
+  const ItemStatus(this.label);
+}
 
 class Item {
   final String id, title, description, category, course, year, condition;
@@ -14,6 +23,7 @@ class Item {
   /// What the owner wants in return. Only set for swaps.
   final String? swapFor;
   final bool mine;
+  final DateTime? createdAt;
   ItemStatus status;
   bool saved;
 
@@ -34,12 +44,13 @@ class Item {
     this.worth = 0,
     this.swapFor,
     this.mine = false,
+    this.createdAt,
     this.status = ItemStatus.active,
     this.saved = false,
   });
 
   /// The query must also fetch the owner, or ownerName and ownerInfo stay empty:
-  /// `select('*, owner:profiles(full_name, course, year_level, campus)')`.
+  /// `select('*, owner:profiles!items_owner_id_fkey(full_name, course, year_level, campus)')`.
   factory Item.fromMap(Map<String, dynamic> m, {String? currentUserId, bool saved = false}) {
     final owner = m['owner'] as Map<String, dynamic>?;
     final ownerId = m['owner_id'] as String?;
@@ -60,6 +71,7 @@ class Item {
       worth: _toDouble(m['estimated_value']),
       swapFor: m['swap_for'] as String?,
       mine: currentUserId != null && ownerId == currentUserId,
+      createdAt: DateTime.tryParse('${m['created_at'] ?? ''}'),
       status: ItemStatus.values.byName((m['status'] as String?) ?? 'active'),
       saved: saved,
     );
@@ -90,12 +102,19 @@ class Item {
         ListingType.sell => '\u20B1${price.toStringAsFixed(0)}',
       };
 
+  /// Shown big on the details screen.
+  String get priceLabel => switch (type) {
+        ListingType.free => 'Free',
+        ListingType.swap => 'For swap',
+        ListingType.sell => '₱${price == price.roundToDouble() ? price.toStringAsFixed(0) : price.toStringAsFixed(2)}',
+      };
+
   String get semanticLabel {
     final offer = switch (type) {
       ListingType.free => 'free',
       ListingType.swap => 'for swap',
       ListingType.sell => 'for sale, ${price.toStringAsFixed(0)} pesos',
     };
-    return '$title, $offer, $condition condition, $course $year';
+    return '${mine ? 'Your item: ' : ''}$title, $offer, $condition condition, $course $year';
   }
 }

@@ -22,9 +22,9 @@ begin
   -- Profiles: create if missing, otherwise update
   insert into public.profiles (id, email, full_name, course, year_level, campus)
   values
-    (u1, 'lloyd@pasa.edu.ph', 'Lloyd', 'BSCE', '4th year', 'Main campus'),
+    (u1, 'lloyd@pasa.edu.ph', 'Lloyd', 'BSCS', '4th year', 'Main campus'),
     (u2, 'rjay@pasa.edu.ph',  'Rjay',  'BSIT', '4th year', 'Main campus'),
-    (u3, 'dhan@pasa.edu.ph',  'Dhan',  'BSIS', '3rd year', 'Main campus')
+    (u3, 'dhan@pasa.edu.ph',  'Dhan',  'BSIT', '3rd year', 'Main campus')
   on conflict (id) do update set
     full_name  = excluded.full_name,
     course     = excluded.course,
@@ -38,12 +38,12 @@ begin
     (owner_id, title, description, category, course, year_level, condition, listing_type, price, estimated_value, swap_for)
   values
     (u1, 'Engineering drafting set', 'Complete set: T-square, triangles, compass, scale. Used for one semester.',
-         'Drafting tools', 'BSCE', '1st year', 'Like new', 'free', 0, 1200, null),
+         'Drafting tools', 'BSCS', '1st year', 'Like new', 'free', 0, 1200, null),
     (u1, 'Lab gown (size M)', 'Washed and ironed. Name tag area is clean.',
-         'Lab gowns', 'BSCE', '2nd year', 'Good', 'swap', 0, 400,
+         'Lab gowns', 'BSCS', '2nd year', 'Good', 'swap', 0, 400,
          'Lab gown size L, or a scientific calculator'),
     (u1, 'Surveying field book', 'Unused pages left, cover a bit worn.',
-         'Textbooks', 'BSCE', '3rd year', 'Fair', 'sell', 80, 150, null),
+         'Textbooks', 'BSCS', '3rd year', 'Fair', 'sell', 80, 150, null),
     (u2, 'Calculus textbook (Stewart)', 'Few highlights in chapters 1 to 3. No torn pages.',
          'Textbooks', 'BSIT', '1st year', 'Good', 'sell', 350, 900, null),
     (u2, 'Casio fx-991EX', 'Works perfectly. Includes cover.',
@@ -52,7 +52,7 @@ begin
          'Textbooks', 'BSCS', '2nd year', 'New', 'swap', 0, 1100,
          'Database Systems or Operating Systems textbook'),
     (u3, 'PE uniform set', 'Shirt and jogging pants, size L.',
-         'Uniforms', 'BSBA', '1st year', 'Fair', 'free', 0, 500, null),
+         'Uniforms', 'BSIT', '1st year', 'Fair', 'free', 0, 500, null),
     (u3, 'Systems Analysis reviewer', 'Printed and bound, with answer keys.',
-         'Textbooks', 'BSIS', '3rd year', 'Good', 'sell', 120, 250, null);
+         'Textbooks', 'BSIT', '3rd year', 'Good', 'sell', 120, 250, null);
 end $$;
