@@ -6,20 +6,12 @@ import 'package:pasa/services/auth_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
-  // Tests run without env.json, so this uses the fake login.
-  testWidgets('login leads to the home screen', (tester) async {
+  testWidgets('the app opens on the login screen when logged out', (tester) async {
     authService.loggedIn = false;
     authService.profile = null;
     await tester.pumpWidget(const PasaApp());
-    expect(find.text('Log in'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextFormField).at(0), 'student@school.edu');
-    await tester.enterText(find.byType(TextFormField).at(1), 'secret1');
-    await tester.tap(find.text('Log in'));
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('Hi,'), findsOneWidget);
-    expect(find.text('Post item'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Log in'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
   });
 
   test('sign-up only accepts school emails', () {

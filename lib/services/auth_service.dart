@@ -2,23 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/profile.dart';
 
-/// Who is logged in. Uses Supabase when env.json is given. Without it, any
-/// email and password logs in as a fake user so the app still runs.
+/// Who is logged in, using Supabase accounts.
 class AuthService extends ChangeNotifier {
-  static const _fakeUser = Profile(
-    id: 'fake',
-    email: 'mark@school.edu',
-    fullName: 'Mark Reyes',
-    course: 'BSIT',
-    yearLevel: '3rd year',
-    campus: 'Main campus',
-  );
-
-  bool _useSupabase = false;
   bool loggedIn = false;
   Profile? profile;
 
-  bool get usesSupabase => _useSupabase;
   String get name => profile?.fullName ?? '';
   String get course => profile?.course ?? '';
   String get year => profile?.yearLevel ?? '';
@@ -27,8 +15,7 @@ class AuthService extends ChangeNotifier {
   GoTrueClient get _auth => Supabase.instance.client.auth;
 
   /// Call once after Supabase.initialize().
-  void useSupabase() {
-    _useSupabase = true;
+  void start() {
     // Supabase keeps the last login on the phone. Use it right away so a
     // returning user skips the login screen instead of seeing it flash.
     final saved = _auth.currentUser;
@@ -70,12 +57,6 @@ class AuthService extends ChangeNotifier {
 
   /// Returns a message to show the user, or null when it worked.
   Future<String?> logIn(String email, String password) async {
-    if (!_useSupabase) {
-      profile = _fakeUser;
-      loggedIn = true;
-      notifyListeners();
-      return null;
-    }
     try {
       final res = await _auth.signInWithPassword(email: email.trim(), password: password);
       if (res.user != null) _setUser(res.user!);
@@ -94,12 +75,6 @@ class AuthService extends ChangeNotifier {
     required String year,
     required String campus,
   }) async {
-    if (!_useSupabase) {
-      profile = Profile(id: 'fake', email: email.trim(), fullName: fullName, course: course, yearLevel: year, campus: campus);
-      loggedIn = true;
-      notifyListeners();
-      return null;
-    }
     try {
       // The database reads these details to create the user's profile row.
       final res = await _auth.signUp(
@@ -118,13 +93,11 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> logOut() async {
-    if (_useSupabase) {
-      try {
-        await _auth.signOut();
-      } catch (e) {
-        // The phone forgets the login even when offline, so this error can be ignored.
-        debugPrint('Sign out could not reach the server: $e');
-      }
+    try {
+      await _auth.signOut();
+    } catch (e) {
+      // The phone forgets the login even when offline, so this error can be ignored.
+      debugPrint('Sign out could not reach the server: $e');
     }
     loggedIn = false;
     profile = null;
