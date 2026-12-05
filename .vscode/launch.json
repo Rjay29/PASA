@@ -1,0 +1,13 @@
+{
+  // The Supabase project is built into lib/core/supabase_config.dart,
+  // so the Run button needs no extra flags.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Pasa",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart"
+    }
+  ]
+}
