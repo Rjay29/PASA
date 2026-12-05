@@ -3,36 +3,29 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/constants/app_constants.dart';
-import '../data/seed_items.dart';
 import '../models/item.dart';
 import 'auth_service.dart';
 
 enum LoadState { loading, ready, failed }
 
-/// Listings, saved items and profile counts. Uses Supabase when env.json is
-/// given, otherwise the fake items so the app still runs offline and in tests.
+/// Listings, saved items and profile counts, from Supabase.
 class ItemsService extends ChangeNotifier {
   // Fetch the owner with each item so cards can show who posted it.
   // Name the owner_id link: saved_items also joins items to profiles, and
   // without it Supabase can't tell which one we mean and refuses (PGRST201).
   static const _select = '*, owner:profiles!items_owner_id_fkey(full_name, course, year_level, campus)';
 
-  List<Item> items = buildSeedItems();
-  LoadState state = LoadState.ready;
+  List<Item> items = [];
+  LoadState state = LoadState.loading;
   /// Why the last load failed, worded for the user.
   String loadError = '';
-  bool _useSupabase = false;
   String? _loadedFor;
 
   SupabaseClient get _db => Supabase.instance.client;
-  // Supabase isn't started without env.json, and touching it then would crash.
-  String? get _userId => _useSupabase ? _db.auth.currentUser?.id : null;
+  String? get _userId => _db.auth.currentUser?.id;
 
-  /// Call once after authService.useSupabase().
-  void useSupabase() {
-    _useSupabase = true;
-    items = [];
-    state = LoadState.loading;
+  /// Call once after authService.start().
+  void start() {
     // Reload when someone logs in, and clear the list when they log out.
     authService.addListener(_onAuthChanged);
     _onAuthChanged();
@@ -54,7 +47,7 @@ class ItemsService extends ChangeNotifier {
   /// Returns false when loading failed, so pull to refresh can say so.
   Future<bool> load() async {
     final uid = _userId;
-    if (!_useSupabase || uid == null) return true;
+    if (uid == null) return true;
     _loadedFor = uid;
     state = LoadState.loading;
     notifyListeners();
@@ -110,7 +103,6 @@ class ItemsService extends ChangeNotifier {
     final path = i.photoUrl;
     if (path == null || path.isEmpty) return null;
     if (path.startsWith('http')) return path;
-    if (!_useSupabase) return null;
     return _db.storage.from('item-photos').getPublicUrl(path);
   }
 
@@ -128,11 +120,7 @@ class ItemsService extends ChangeNotifier {
   /// The photo goes up first, so a failure never leaves an item pointing at a missing photo.
   Future<String?> postItem(Item draft, {Uint8List? photo, String? photoName}) async {
     final uid = _userId;
-    if (!_useSupabase || uid == null) {
-      items.insert(0, draft);
-      notifyListeners();
-      return null;
-    }
+    if (uid == null) return _loggedOut;
     // Made here so the photo can be stored under the item's id before the item exists.
     final id = _newId();
     String? path;
@@ -182,10 +170,10 @@ class ItemsService extends ChangeNotifier {
   /// Flips the heart right away so it feels instant, and flips it back if saving fails.
   /// Returns a message to show, or null when it worked.
   Future<String?> toggleSave(Item i) async {
+    final uid = _userId;
+    if (uid == null) return _loggedOut;
     i.saved = !i.saved;
     notifyListeners();
-    final uid = _userId;
-    if (!_useSupabase || uid == null) return null;
     try {
       final table = _db.from('saved_items');
       if (i.saved) {
@@ -205,13 +193,11 @@ class ItemsService extends ChangeNotifier {
 
   /// Returns a message to show, or null when it worked.
   Future<String?> markItem(Item i, ItemStatus s) async {
-    if (_useSupabase) {
-      try {
-        await _db.from('items').update({'status': s.name}).eq('id', i.id);
-      } catch (e) {
-        _log('Updating item', e);
-        return _say(e, 'update the item');
-      }
+    try {
+      await _db.from('items').update({'status': s.name}).eq('id', i.id);
+    } catch (e) {
+      _log('Updating item', e);
+      return _say(e, 'update the item');
     }
     i.status = s;
     notifyListeners();
@@ -220,22 +206,23 @@ class ItemsService extends ChangeNotifier {
 
   /// Returns a message to show, or null when it worked.
   Future<String?> deleteItem(Item i) async {
-    if (_useSupabase) {
-      try {
-        await _db.from('items').delete().eq('id', i.id);
-      } catch (e) {
-        _log('Deleting item', e);
-        return _say(e, 'delete the item');
-      }
-      // The item goes first, so it disappears for everyone even if the photo can't be removed.
-      final path = i.photoUrl;
-      if (path != null && path.isNotEmpty && !path.startsWith('http')) await _removePhoto(path);
+    try {
+      await _db.from('items').delete().eq('id', i.id);
+    } catch (e) {
+      _log('Deleting item', e);
+      return _say(e, 'delete the item');
     }
+    // The item goes first, so it disappears for everyone even if the photo can't be removed.
+    final path = i.photoUrl;
+    if (path != null && path.isNotEmpty && !path.startsWith('http')) await _removePhoto(path);
     items.remove(i);
     notifyListeners();
     return null;
   }
 }
+
+// The login can expire while the app is open.
+const _loggedOut = "You're logged out. Log in again and try.";
 
 /// True when the request never reached Supabase, like no internet or a timeout.
 /// Errors that Supabase itself sends back (bad data, permissions) are not network errors.

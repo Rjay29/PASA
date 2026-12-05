@@ -25,6 +25,6 @@ Future<void> main() async {
   // publishableKey is the new name for the anon key. Either key works.
   await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
   authService.start();
-  itemsService.useSupabase();
+  itemsService.start();
   runApp(const PasaApp());
 }
