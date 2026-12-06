@@ -4,7 +4,6 @@ import '../../models/item.dart';
 import '../../shared/widgets/content_width.dart';
 import '../../shared/widgets/item_card.dart';
 import '../../shared/widgets/type_tag.dart';
-import '../../services/chat_service.dart';
 import '../../services/items_service.dart';
 import '../messages/chat_screen.dart';
 
@@ -234,7 +233,6 @@ class _ActionsState extends State<_Actions> {
           flex: 2,
           child: FilledButton.icon(
             onPressed: () {
-              chatService.openChat(item);
               Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(item: item)));
             },
             icon: const Icon(Icons.chat_bubble_outline),
