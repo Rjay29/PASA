@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_colors.dart';
 import '../../services/auth_service.dart';
 import 'brand_header.dart';
 import 'sign_up_screen.dart';
@@ -96,23 +95,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpScreen())),
                         child: const Text('Create account'),
                       ),
-                      // Only without env.json, so testers know nothing is saved.
-                      if (!authService.usesSupabase) ...[
-                        const SizedBox(height: 24),
-                        const Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(Icons.info_outline, size: 18, color: AppColors.inkMuted),
-                            SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Prototype build: sign-in is not connected to a server yet, and data resets when the app closes.',
-                                style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
                     ],
                   ),
                 ),

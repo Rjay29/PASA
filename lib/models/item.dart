@@ -14,7 +14,7 @@ enum ItemStatus {
 class Item {
   final String id, title, description, category, course, year, condition;
   final String ownerName, ownerInfo;
-  /// Null for fake data, which has no real owner.
+  /// Null on a new item that hasn't been saved yet; the service fills it in.
   final String? ownerId;
   final String? photoUrl;
   final ListingType type;

@@ -49,7 +49,6 @@ class _PostItemScreenState extends State<PostItemScreen> {
   void _say(String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _pickPhoto() async {
-    if (!authService.usesSupabase) return _say('Photos need Supabase. Run the app with env.json.');
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       builder: (ctx) => SafeArea(
