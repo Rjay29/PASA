@@ -6,8 +6,8 @@
 //
 // To point at a different project, run with --dart-define-from-file=env.json
 // (see env.example.json). Those values win over the ones below.
-const supabaseProjectUrl = 'PASTE_PROJECT_URL_HERE';
-const supabasePublishableKey = 'PASTE_PUBLISHABLE_KEY_HERE';
+const supabaseProjectUrl = 'https://hkzghcuegsuqwxazgfty.supabase.co';
+const supabasePublishableKey = 'sb_publishable_I7l5X01uj5V1BM4Mhbi-2g_EDVdW38o';
 
 /// True when a value is empty or still a placeholder, so the app knows it isn't set up.
 bool isMissingConfig(String value) => value.trim().isEmpty || value.startsWith('PASTE_');
