@@ -1,0 +1,17 @@
+column,data_type,missing_values,missing_percentage,unique_values
+product_id,str,0,0.0,2719
+title,str,0,0.0,2682
+pasa_category,str,0,0.0,6
+original_categories,str,0,0.0,127
+price_usd,float64,0,0.0,1200
+average_rating,float64,0,0.0,34
+rating_number,int64,0,0.0,761
+store,str,21,0.77,1151
+is_accessory,bool,0,0.0,1
+is_bulk_candidate,bool,0,0.0,1
+product_type,str,0,0.0,10
+is_price_outlier,bool,0,0.0,1
+refinement_reason,float64,2719,100.0,0
+screening_reason,float64,2719,100.0,0
+verification_status,str,0,0.0,2
+screening_status,str,0,0.0,2

@@ -62,3 +62,11 @@ key.properties
 *.db
 *.sqlite
 *.sqlite3
+
+# Data Science local files
+/data_science/datasets/
+*.jsonl.gz
+__pycache__/
+.venv/
+venv/
+.ipynb_checkpoints/

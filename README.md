@@ -1,3 +1,50 @@
+## Data Science Extension — Retail Price Insights
+
+This fork extends the original PASA application with a Data Science
+feature that presents historical retail price statistics for selected
+school-related products.
+
+### Features
+
+- Dedicated Retail Price Insights navigation tab.
+- Historical median prices and interquartile ranges.
+- Descriptive statistics for selected products.
+- Human-verified subset comparisons.
+- Dataset transparency and price interpretation limitations.
+- Access to price insights from the Sell item form.
+
+### Data Science Results
+
+| Metric | Result |
+|---|---:|
+| Analytical records | 2,719 |
+| Analyzed product types | 10 |
+| Human-verified records | 300 |
+| Available product insights | 4 |
+| Automated Flutter tests passed | 55 |
+
+The analysis uses the Office Products metadata from Amazon Reviews
+2023. All displayed prices are historical USD listing prices,
+not recommended Philippine secondhand selling prices.
+
+### Documentation
+
+- [Data Science methodology and reproduction](data_science/README.md)
+- [Python processing scripts](data_science/scripts/)
+- [Statistical reports](data_science/reports/)
+- [EDA visualizations](data_science/visualizations/)
+- [Price Insights tests](test/price_insights/)
+
+### Original Project
+
+This extension is based on the original
+[PASA application](https://github.com/Rjay29/PASA).
+
+The original marketplace functionality is retained.
+
+---
+
+
 <div align="center">
 
 # PASA

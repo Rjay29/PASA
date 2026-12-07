@@ -1,0 +1,7 @@
+﻿product_type,input_records,flagged_records,retained_records,fresh_validation_samples,meets_minimum_count
+Notebook,4998,1,4997,30,True
+Graphing Calculator,156,2,154,30,True
+Scientific Calculator,132,5,127,30,True
+Mechanical Pencil,716,38,678,30,True
+Pencil Case,427,9,418,30,True
+Stapler,724,130,594,30,True

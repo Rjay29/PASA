@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../services/auth_service.dart';
@@ -8,6 +9,7 @@ import '../listings/post_item_screen.dart';
 import '../messages/messages_tab.dart';
 import '../profile/profile_tab.dart';
 import '../saved/saved_tab.dart';
+import '../price_insights/price_insights_screen.dart';
 import 'home_tab.dart';
 
 class _Destination {
@@ -28,6 +30,7 @@ class _HomeShellState extends State<HomeShell> {
   static const _destinations = [
     _Destination('Home', Icons.home_outlined, Icons.home),
     _Destination('Saved', Icons.favorite_border, Icons.favorite),
+    _Destination('Insights', Icons.bar_chart_outlined, Icons.bar_chart),
     _Destination('Messages', Icons.chat_bubble_outline, Icons.chat_bubble),
     _Destination('Profile', Icons.person_outline, Icons.person),
   ];
@@ -43,7 +46,13 @@ class _HomeShellState extends State<HomeShell> {
         builder: (_, __) => IndexedStack(
           index: _index,
           // Not const, so the tabs redraw when the data changes.
-          children: [HomeTab(), SavedTab(), MessagesTab(), ProfileTab()],
+          children: [
+            HomeTab(),
+            SavedTab(),
+            const PriceInsightsTab(),
+            MessagesTab(),
+            ProfileTab(),
+          ],
         ),
       ),
     );
@@ -58,7 +67,11 @@ class _HomeShellState extends State<HomeShell> {
                   labelType: NavigationRailLabelType.all,
                   destinations: [
                     for (final d in _destinations)
-                      NavigationRailDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon), label: Text(d.label)),
+                      NavigationRailDestination(
+                        icon: Icon(d.icon),
+                        selectedIcon: Icon(d.selectedIcon),
+                        label: Text(d.label),
+                      ),
                   ],
                 ),
                 const VerticalDivider(width: 1),
@@ -66,13 +79,21 @@ class _HomeShellState extends State<HomeShell> {
               ],
             )
           : content,
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.marigold,
-        foregroundColor: AppColors.ink,
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PostItemScreen())),
-        icon: const Icon(Icons.add),
-        label: const Text('Post item', style: TextStyle(fontWeight: FontWeight.w800)),
-      ),
+      floatingActionButton: _index == 2
+          ? null
+          : FloatingActionButton.extended(
+              backgroundColor: AppColors.marigold,
+              foregroundColor: AppColors.ink,
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PostItemScreen()),
+              ),
+              icon: const Icon(Icons.add),
+              label: const Text(
+                'Post item',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
       bottomNavigationBar: wide
           ? null
           : NavigationBar(
@@ -80,7 +101,11 @@ class _HomeShellState extends State<HomeShell> {
               onDestinationSelected: _select,
               destinations: [
                 for (final d in _destinations)
-                  NavigationDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon), label: d.label),
+                  NavigationDestination(
+                    icon: Icon(d.icon),
+                    selectedIcon: Icon(d.selectedIcon),
+                    label: d.label,
+                  ),
               ],
             ),
     );

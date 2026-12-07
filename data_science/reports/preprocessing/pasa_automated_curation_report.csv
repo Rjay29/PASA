@@ -1,0 +1,13 @@
+﻿product_type,target_records,input_records,flagged_records,eligible_records,final_records,audit_samples,target_difference,meets_minimum_count
+Notebook,500,4998,71,4927,500,20,0,True
+Ballpoint Pen,450,1755,47,1708,450,20,0,True
+Mechanical Pencil,400,716,30,686,400,20,0,True
+Stapler,400,724,137,587,400,20,0,True
+Binder,325,1994,426,1568,325,20,0,True
+Pencil Case,250,427,13,414,250,20,0,True
+Eraser,150,928,206,722,150,20,0,True
+Gel Pen,150,485,42,443,150,20,0,True
+Ruler,100,426,26,400,100,20,0,True
+Scientific Calculator,100,132,15,117,100,20,0,True
+Graphing Calculator,100,156,22,134,100,20,0,True
+Highlighter,75,416,51,365,75,20,0,True

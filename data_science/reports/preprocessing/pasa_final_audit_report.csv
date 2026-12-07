@@ -1,0 +1,13 @@
+﻿product_type,audited_records,accepted_records,rejected_records,acceptance_rate_percent
+Ballpoint Pen,20,15,5,75.0
+Binder,20,10,10,50.0
+Eraser,20,2,18,10.0
+Gel Pen,20,12,8,60.0
+Graphing Calculator,20,16,4,80.0
+Highlighter,20,6,14,30.0
+Mechanical Pencil,20,17,3,85.0
+Notebook,20,11,9,55.0
+Pencil Case,20,19,1,95.0
+Ruler,20,10,10,50.0
+Scientific Calculator,20,20,0,100.0
+Stapler,20,14,6,70.0

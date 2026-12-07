@@ -1,0 +1,11 @@
+product_type,full_count,full_median,full_mean,verified_count,verified_median,verified_mean,median_difference_usd,absolute_difference_percent
+Ballpoint Pen,445,14.99,20.47,21,17.7,23.03,2.71,18.08
+Binder,315,17.39,20.23,11,24.99,25.15,7.6,43.7
+Gel Pen,142,9.68,11.9,16,8.25,10.7,-1.43,14.72
+Graphing Calculator,96,99.99,109.21,49,98.99,109.27,-1.0,1.0
+Mechanical Pencil,397,9.99,13.05,40,9.4,13.39,-0.6,5.96
+Notebook,491,15.99,17.19,14,14.99,16.07,-1.0,6.25
+Pencil Case,249,11.99,12.82,39,11.99,12.23,0.0,0.0
+Ruler,90,9.99,10.97,13,6.99,9.94,-3.0,30.03
+Scientific Calculator,100,20.45,22.9,53,19.98,22.25,-0.47,2.3
+Stapler,394,17.38,20.39,44,15.13,19.18,-2.25,12.97
