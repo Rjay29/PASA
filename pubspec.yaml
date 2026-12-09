@@ -104,10 +104,10 @@ flutter_launcher_icons:
   min_sdk_android: 21
   adaptive_icon_foreground: "assets/icon/icon.png"
   adaptive_icon_foreground_inset: 16
-  adaptive_icon_background: "#FF262980"
+  adaptive_icon_background: "#FF0F5C5A"
 
 flutter_native_splash:
-  color: "#6b6cbd"
+  color: "#1B2B2A"
   android_12:
-    color: "#6b6cbd"
-    icon_background_color: "#262980"
+    color: "#1B2B2A"
+    icon_background_color: "#0F5C5A"
