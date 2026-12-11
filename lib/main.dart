@@ -5,6 +5,7 @@ import 'core/supabase_config.dart';
 import 'features/setup/setup_missing_app.dart';
 import 'services/auth_service.dart';
 import 'services/items_service.dart';
+import 'services/chat_service.dart';
 
 // Values from --dart-define-from-file=env.json win, so anyone can point the app
 // at another project. Otherwise use the project built into supabase_config.dart.
@@ -26,5 +27,6 @@ Future<void> main() async {
   await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
   authService.start();
   itemsService.start();
+  chatService.start();
   runApp(const PasaApp());
 }

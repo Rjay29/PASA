@@ -318,3 +318,10 @@ create policy "item-photos: users delete own files" on storage.objects
 do $$ begin
   alter publication supabase_realtime add table public.messages;
 exception when duplicate_object then null; end $$;
+
+alter table public.conversations
+  add column if not exists meetup_by uuid references public.profiles (id) on delete set null;
+
+do $$ begin
+  alter publication supabase_realtime add table public.conversations;
+exception when duplicate_object then null; end $$;
