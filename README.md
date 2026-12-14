@@ -155,7 +155,7 @@ The UI talks to a thin service layer. Today, those services read and write in-me
 flowchart LR
     UI[Flutter screens] --> S[In-memory services<br/>auth, listings, chat]
     S --> D[(Seeded demo data)]
-    UI -. not connected yet .-> SB[(Supabase)]
+    UI --> SB[(Supabase)]
 ```
 
 ### Design notes
